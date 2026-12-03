@@ -410,6 +410,13 @@ img.is-missing { opacity: 0; }
 .size input:hover + span { border-color: var(--ink); }
 .size input:checked + span { background: var(--walnut); border-color: var(--walnut); color: var(--white); }
 .size input:focus-visible + span { outline: 2px solid var(--camel); outline-offset: 2px; }
+/* Жоқ өлшем: сызылып, бозарып тұрады */
+.size.is-out span, .rsize.is-out span {
+  color: #B3A797; background: transparent; border-style: dashed; border-color: var(--sand);
+  text-decoration: line-through; text-decoration-thickness: 1.5px; cursor: not-allowed;
+}
+.size.is-out input, .rsize.is-out input { cursor: not-allowed; }
+.card__tag--out { background: var(--ink); color: var(--white); }
 
 .modal__actions { margin-top: auto; padding-top: 28px; display: flex; gap: 10px; flex-wrap: wrap; }
 .modal__actions .btn { flex: 1 1 auto; }

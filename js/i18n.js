@@ -26,6 +26,8 @@ window.SEMSER_I18N = {
     "tab.sport": "Спорттық",
     "tab.casual": "Еркін",
     "card.new": "Жаңа",
+    "card.out": "Таусылды",
+    "size.out": "Қазір жоқ",
     "card.open": "Толығырақ",
 
     "modal.fabric": "Мата",
@@ -110,6 +112,8 @@ window.SEMSER_I18N = {
     "tab.sport": "Спорт",
     "tab.casual": "Повседневное",
     "card.new": "Новинка",
+    "card.out": "Нет в наличии",
+    "size.out": "Нет в наличии",
     "card.open": "Подробнее",
 
     "modal.fabric": "Ткань",
@@ -194,6 +198,8 @@ window.SEMSER_I18N = {
     "tab.sport": "Sport",
     "tab.casual": "Casual",
     "card.new": "New",
+    "card.out": "Sold out",
+    "size.out": "Out of stock",
     "card.open": "Details",
 
     "modal.fabric": "Fabric",

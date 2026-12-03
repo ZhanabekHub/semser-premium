@@ -3,7 +3,39 @@
 
   const CFG = window.SEMSER_CONFIG;
   const DICT = window.SEMSER_I18N;
-  const PRODUCTS = window.SEMSER_PRODUCTS;
+  /* Каталог: Supabase-тен (админ басқарады), болмаса js/products.js-тен.
+     Ішкі пішім: sizes = [{s, ok}], photos = [сілтемелер]. */
+  const fromLocal = (p) => ({
+    ...p,
+    sizes: p.sizes.map((s) => (typeof s === "string" ? { s, ok: true } : s)),
+    photos: Array.from({ length: p.photos || 1 }, (_, i) => `assets/img/products/${p.id}-${i + 1}.jpg`)
+  });
+  /* орысша/ағылшынша мәтін жоқ болса — қазақшасы */
+  const tri = (o = {}) => ({ kk: o.kk || "", ru: o.ru || o.kk || "", en: o.en || o.kk || "" });
+  const fromDb = (r) => ({
+    id: r.id, cat: r.cat, name: r.name, price: r.price, isNew: r.is_new,
+    type: tri(r.type), desc: tri(r.descr), fabric: tri(r.fabric), color: tri(r.color),
+    sizes: r.sizes || [], photos: r.photos && r.photos.length ? r.photos : [""]
+  });
+  let PRODUCTS = window.SEMSER_PRODUCTS.map(fromLocal);
+
+  async function loadCatalog() {
+    if (!CFG.supabaseUrl || !CFG.supabaseKey) return;
+    try {
+      const res = await fetch(
+        `${CFG.supabaseUrl}/rest/v1/products?select=*&visible=eq.true&order=sort.asc,name.asc`,
+        { headers: { apikey: CFG.supabaseKey, Authorization: `Bearer ${CFG.supabaseKey}` } }
+      );
+      if (!res.ok) throw new Error(res.status);
+      const rows = await res.json();
+      if (Array.isArray(rows)) PRODUCTS = rows.map(fromDb);
+    } catch (err) {
+      console.warn("Каталог Supabase-тен жүктелмеді, жергілікті нұсқа көрсетіледі.", err);
+    }
+  }
+
+  const soldOut = (p) => !p.sizes.some((x) => x.ok);
+  const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const LANGS = ["kk", "ru", "en"];
 
   const $ = (s, r = document) => r.querySelector(s);
@@ -27,8 +59,7 @@
   const waUrl = (text) =>
     `https://wa.me/${CFG.whatsapp}${text ? "?text=" + encodeURIComponent(text) : ""}`;
 
-  const photos = (p) =>
-    Array.from({ length: p.photos || 1 }, (_, i) => `assets/img/products/${p.id}-${i + 1}.jpg`);
+  const photos = (p) => p.photos;
 
   /* Фото жоқ болса — тоналды бос орын көрсетеміз (генерацияға дейін) */
   const markMissing = (img) => {
@@ -122,13 +153,13 @@
       .map(
         (p) => `
       <article class="card">
-        <button class="card__hit" type="button" data-id="${p.id}" aria-label="${p.name} — ${t("card.open")}"></button>
-        ${p.isNew ? `<span class="card__tag">${t("card.new")}</span>` : ""}
-        <div class="card__media"><img src="${photos(p)[0]}" alt="${p.name}, ${p.type[state.lang]}" loading="lazy"></div>
+        <button class="card__hit" type="button" data-id="${esc(p.id)}" aria-label="${esc(p.name)} — ${t("card.open")}"></button>
+        ${soldOut(p) ? `<span class="card__tag card__tag--out">${t("card.out")}</span>` : p.isNew ? `<span class="card__tag">${t("card.new")}</span>` : ""}
+        <div class="card__media"><img src="${esc(photos(p)[0])}" alt="${esc(p.name)}, ${esc(p.type[state.lang])}" loading="lazy"></div>
         <div class="card__body">
           <div>
-            <h3 class="card__name">${p.name}</h3>
-            <p class="card__type">${p.type[state.lang]}</p>
+            <h3 class="card__name">${esc(p.name)}</h3>
+            <p class="card__type">${esc(p.type[state.lang])}</p>
             <p class="card__price">${fmtPrice(p.price)}</p>
           </div>
         </div>
@@ -179,8 +210,8 @@
     const sizes = $("#m-sizes");
     sizes.innerHTML = p.sizes
       .map(
-        (s) =>
-          `<label class="size"><input type="radio" name="size" value="${s}" ${state.size === s ? "checked" : ""}><span>${s}</span></label>`
+        ({ s, ok }) =>
+          `<label class="size${ok ? "" : " is-out"}"${ok ? "" : ` title="${t("size.out")}"`}><input type="radio" name="size" value="${esc(s)}" ${ok ? "" : "disabled"} ${state.size === s ? "checked" : ""} aria-label="${esc(s)}${ok ? "" : " — " + t("size.out")}"><span>${esc(s)}</span></label>`
       )
       .join("");
     $$("input", sizes).forEach((r) =>
@@ -194,7 +225,7 @@
     thumbs.innerHTML = photos(p)
       .map(
         (src, i) =>
-          `<button type="button" class="thumb" data-i="${i}" aria-label="${p.name} — ${t("modal.photo")} ${i + 1}" aria-current="${i === state.photo}"><img src="${src}" alt=""></button>`
+          `<button type="button" class="thumb" data-i="${i}" aria-label="${esc(p.name)} — ${t("modal.photo")} ${i + 1}" aria-current="${i === state.photo}"><img src="${esc(src)}" alt=""></button>`
       )
       .join("");
     $$("img", thumbs).forEach(markMissing);
@@ -262,8 +293,8 @@
     $("#r-price").textContent = fmtPrice(p.price);
     $("#mf-size").innerHTML = p.sizes
       .map(
-        (s) =>
-          `<label class="rsize"><input type="radio" name="rsize" value="${s}" aria-label="${s}" ${state.size === s ? "checked" : ""}><span>${s}</span></label>`
+        ({ s, ok }) =>
+          `<label class="rsize${ok ? "" : " is-out"}"${ok ? "" : ` title="${t("size.out")}"`}><input type="radio" name="rsize" value="${esc(s)}" ${ok ? "" : "disabled"} aria-label="${esc(s)}${ok ? "" : " — " + t("size.out")}" ${state.size === s ? "checked" : ""}><span>${esc(s)}</span></label>`
       )
       .join("");
     $$("#mf-size input").forEach((r) =>
@@ -301,13 +332,13 @@
     const phone = $("#mf-phone");
     const badName = name.value.trim().length < 2;
     const badPhone = phone.value.replace(/\D/g, "").length < 10;
-    const badSize = !state.size;
+    const badSize = !state.size && !soldOut(state.product);
     setErr(name, badName);
     setErr(phone, badPhone);
     setErr($("#mf-size"), badSize);
     if (badName) return name.focus();
     if (badPhone) return phone.focus();
-    if (badSize) return $("#mf-size input").focus();
+    if (badSize) return $("#mf-size input:not(:disabled)").focus();
 
     const p = state.product;
     const lines = [
@@ -315,7 +346,7 @@
       `${t("wa.req.name")}: ${name.value.trim()}`,
       `${t("wa.req.phone")}: ${phone.value.trim()}`,
       `${t("wa.req.interest")}: ${p.name} (${p.type[state.lang]}), ${fmtPrice(p.price)}`,
-      `${t("wa.size")}${state.size}`
+      `${t("wa.size")}${state.size || t("card.out")}`
     ];
 
     window.open(waUrl(lines.join("\n")), "_blank", "noopener");
@@ -340,7 +371,7 @@
       .map(
         (c) =>
           `<optgroup label="${t("tab." + c)}">${PRODUCTS.filter((p) => p.cat === c)
-            .map((p) => `<option value="${p.id}">${p.name} — ${p.type[state.lang]}</option>`)
+            .map((p) => `<option value="${esc(p.id)}">${esc(p.name)} — ${esc(p.type[state.lang])}</option>`)
             .join("")}</optgroup>`
       )
       .join("");
@@ -414,4 +445,8 @@
   /* ---------- Start ---------- */
   applyLang();
   document.documentElement.classList.add("is-ready");
+  loadCatalog().then(() => {
+    renderGrid();
+    fillInterest();
+  });
 })();

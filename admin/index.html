@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="kk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>SEMSER PREMIUM — Админ</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/logo/semser-mark.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,100..151,400..900&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+
+<!-- ============ КІРУ ============ -->
+<main class="login" id="login" hidden>
+  <form class="login__box" id="login-form" novalidate>
+    <p class="brand">SEMSER <span>PREMIUM</span></p>
+    <h1 class="h1">Админ панелі</h1>
+    <label class="fld"><span>Email</span><input id="l-email" type="email" autocomplete="username" required></label>
+    <label class="fld"><span>Құпиясөз</span><input id="l-pass" type="password" autocomplete="current-password" required></label>
+    <p class="err" id="l-err" role="alert" hidden></p>
+    <button class="btn btn--dark" type="submit">Кіру</button>
+  </form>
+</main>
+
+<!-- ============ ПАНЕЛЬ ============ -->
+<div class="app" id="app" hidden>
+  <header class="top">
+    <p class="brand">SEMSER <span>PREMIUM</span> <em>админ</em></p>
+    <div class="top__right">
+      <a class="link" href="../" target="_blank" rel="noopener">Сайтты ашу</a>
+      <button class="link" type="button" id="logout">Шығу</button>
+    </div>
+  </header>
+
+  <section class="wrap">
+    <div class="bar">
+      <div class="tabs" role="tablist" id="cat-tabs">
+        <button type="button" data-cat="" aria-pressed="true">Барлығы</button>
+        <button type="button" data-cat="classic" aria-pressed="false">Классикалық</button>
+        <button type="button" data-cat="sport" aria-pressed="false">Спорттық</button>
+        <button type="button" data-cat="casual" aria-pressed="false">Еркін</button>
+      </div>
+      <button class="btn btn--brown" type="button" id="add">+ Жаңа киім</button>
+    </div>
+
+    <p class="hint">Өлшемді басып ауыстырасыз: <b class="chip chip--ok">M</b> бар · <b class="chip chip--out">M</b> қазір жоқ (сайтта сызылып тұрады).</p>
+
+    <div class="list" id="list" aria-live="polite"></div>
+    <p class="empty" id="empty" hidden>Бұл бөлімде киім жоқ.</p>
+  </section>
+</div>
+
+<!-- ============ КИІМДІ ӨҢДЕУ ============ -->
+<dialog class="ed" id="editor" aria-labelledby="ed-title">
+  <form class="ed__box" id="ed-form" novalidate>
+    <header class="ed__head">
+      <h2 class="h2" id="ed-title">Жаңа киім</h2>
+      <button class="x" type="button" data-close aria-label="Жабу">✕</button>
+    </header>
+
+    <div class="ed__body">
+      <div class="grid2">
+        <label class="fld"><span>Атауы</span><input id="e-name" placeholder="SEMSER ALATAU" required></label>
+        <label class="fld"><span>Бағасы, ₸</span><input id="e-price" type="number" min="0" step="100" inputmode="numeric" required></label>
+        <label class="fld"><span>Бөлімі</span>
+          <select id="e-cat">
+            <option value="classic">Классикалық</option>
+            <option value="sport">Спорттық</option>
+            <option value="casual">Еркін</option>
+          </select>
+        </label>
+        <div class="fld fld--checks">
+          <label class="check"><input type="checkbox" id="e-visible" checked> Сайтта көрінеді</label>
+          <label class="check"><input type="checkbox" id="e-new"> «Жаңа» белгісі</label>
+        </div>
+      </div>
+
+      <fieldset class="box">
+        <legend>Өлшемдер</legend>
+        <p class="hint">Басқан сайын ауысады: <b class="chip chip--ok">бар</b> → <b class="chip chip--out">жоқ</b> → <b class="chip chip--off">сатылмайды</b></p>
+        <div class="chips" id="e-sizes"></div>
+        <div class="addsize">
+          <input id="e-size-new" placeholder="Басқа өлшем, мысалы 48 немесе 3XL" maxlength="8">
+          <button class="btn btn--line" type="button" id="e-size-add">Қосу</button>
+        </div>
+      </fieldset>
+
+      <fieldset class="box">
+        <legend>Фотолар</legend>
+        <p class="hint">Біріншісі карточкада көрінеді. Ретін ← → батырмаларымен ауыстырасыз.</p>
+        <div class="photos" id="e-photos"></div>
+        <label class="upload">
+          <input type="file" id="e-files" accept="image/*" multiple>
+          <span>+ Фото қосу</span>
+        </label>
+        <p class="hint" id="e-up" hidden></p>
+      </fieldset>
+
+      <fieldset class="box">
+        <legend>Мәтіндер</legend>
+        <div class="tabs tabs--sm" id="e-langs">
+          <button type="button" data-lang="kk" aria-pressed="true">Қазақша</button>
+          <button type="button" data-lang="ru" aria-pressed="false">Орысша</button>
+          <button type="button" data-lang="en" aria-pressed="false">English</button>
+        </div>
+        <div class="langpane">
+          <label class="fld"><span>Түрі</span><input id="e-type" placeholder="Жүн пальто"></label>
+          <label class="fld"><span>Сипаттамасы</span><textarea id="e-desc" rows="4"></textarea></label>
+          <div class="grid2">
+            <label class="fld"><span>Матасы</span><input id="e-fabric" placeholder="80% жүн, 20% кашемир"></label>
+            <label class="fld"><span>Түсі</span><input id="e-color" placeholder="Түйе жүні"></label>
+          </div>
+        </div>
+        <p class="hint">Орысша немесе ағылшынша бос қалса, сайтта қазақша мәтін көрсетіледі.</p>
+      </fieldset>
+    </div>
+
+    <footer class="ed__foot">
+      <p class="err" id="e-err" role="alert" hidden></p>
+      <button class="btn btn--line" type="button" data-close>Болдырмау</button>
+      <button class="btn btn--dark" type="submit" id="e-save">Сақтау</button>
+    </footer>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="../js/config.js"></script>
+<script type="module" src="admin.js"></script>
+</body>
+</html>

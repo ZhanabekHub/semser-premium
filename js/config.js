@@ -10,5 +10,10 @@ window.SEMSER_CONFIG = {
     tiktok: "https://tiktok.com/",
     telegram: "https://t.me/"
   },
-  defaultLang: "kk"
+  defaultLang: "kk",
+  // Supabase (каталогты админ басқарады). Project Settings → API бетінен:
+  // Project URL және anon / publishable кілті (бұл кілт ашық, сайтта тұра береді).
+  // Бос тұрса, каталог js/products.js файлынан алынады.
+  supabaseUrl: "https://vlbixzqlsynrxcwltuyh.supabase.co",
+  supabaseKey: "sb_publishable_8Sub3r_56yQK9aPnY9f99A_5Oe9y_kF"
 };
