@@ -9,66 +9,87 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Roboto+Flex:opsz,wdth,wght@8..144,100..151,400..900&family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="admin.css?v=20261203c">
+  <link rel="stylesheet" href="admin.css?v=20261203e">
 </head>
 <body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-globe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></g></symbol>
+</svg>
+
+<!-- Тіл ауыстырғыш (екі жерде қолданылады) -->
+<template id="lang-tpl">
+  <div class="lang">
+    <button class="lang__btn" type="button" aria-haspopup="menu" aria-expanded="false" data-t-attr="aria-label:lang.label">
+      <svg class="lang__ico"><use href="#i-globe"/></svg><span class="lang__code">KZ</span>
+    </button>
+    <div class="lang__menu" role="menu" hidden>
+      <button type="button" role="menuitemradio" data-set-lang="kk">Қазақша</button>
+      <button type="button" role="menuitemradio" data-set-lang="ru">Русский</button>
+    </div>
+  </div>
+</template>
 
 <!-- ============ КІРУ ============ -->
 <main class="login" id="login" hidden>
   <form class="login__box" id="login-form" novalidate>
-    <p class="brand">SEMSER <span>PREMIUM</span></p>
-    <h1 class="h1">Админ панелі</h1>
+    <div class="login__top">
+      <p class="brand">SEMSER <span>PREMIUM</span></p>
+      <div data-lang-slot></div>
+    </div>
+    <h1 class="h1" data-t="login.title">Админ панелі</h1>
     <label class="fld"><span>Email</span><input id="l-email" type="email" autocomplete="username" required></label>
-    <label class="fld"><span>Құпиясөз</span><input id="l-pass" type="password" autocomplete="current-password" required></label>
+    <label class="fld"><span data-t="login.pass">Құпиясөз</span><input id="l-pass" type="password" autocomplete="current-password" required></label>
     <p class="err" id="l-err" role="alert" hidden></p>
-    <button class="btn btn--dark" type="submit">Кіру</button>
+    <button class="btn btn--dark" type="submit" data-t="login.submit">Кіру</button>
   </form>
 </main>
 
 <!-- ============ ПАНЕЛЬ ============ -->
 <div class="app" id="app" hidden>
   <header class="top">
-    <p class="brand">SEMSER <span>PREMIUM</span> <em>админ</em></p>
+    <p class="brand">SEMSER <span>PREMIUM</span> <em data-t="top.admin">админ</em></p>
     <div class="top__right">
-      <a class="link" href="../" target="_blank" rel="noopener">Сайтты ашу</a>
-      <button class="link" type="button" id="logout">Шығу</button>
+      <div data-lang-slot></div>
+      <a class="link" href="../" target="_blank" rel="noopener" data-t="top.site">Сайтты ашу</a>
+      <button class="link" type="button" id="logout" data-t="top.logout">Шығу</button>
     </div>
   </header>
 
   <section class="wrap">
     <div class="settings">
       <div class="settings__text">
-        <h2 class="h2">Байланыс</h2>
-        <p class="hint">Сайттағы барлық WhatsApp батырмалары мен өтінімдер осы нөмірге келеді.</p>
+        <h2 class="h2" data-t="set.title">Байланыс</h2>
+        <p class="hint" data-t="set.hint">Сайттағы барлық WhatsApp батырмалары мен өтінімдер осы нөмірге келеді.</p>
       </div>
-      <label class="fld settings__fld"><span>WhatsApp нөмірі</span>
+      <label class="fld settings__fld"><span data-t="set.wa">WhatsApp нөмірі</span>
         <input id="s-wa" type="tel" inputmode="tel" autocomplete="off" placeholder="+7 7__ ___ __ __">
       </label>
-      <p class="err" id="s-wa-err" hidden>Нөмірді толық жазыңыз: +7 7XX XXX XX XX</p>
+      <p class="err" id="s-wa-err" data-t="set.waErr" hidden>Нөмірді толық жазыңыз: +7 7XX XXX XX XX</p>
     </div>
 
     <div class="bar">
       <div class="tabs" role="tablist" id="cat-tabs">
-        <button type="button" data-cat="" aria-pressed="true">Барлығы</button>
-        <button type="button" data-cat="classic" aria-pressed="false">Классикалық</button>
-        <button type="button" data-cat="sport" aria-pressed="false">Спорттық</button>
-        <button type="button" data-cat="casual" aria-pressed="false">Еркін</button>
+        <button type="button" data-cat="" aria-pressed="true" data-t="cat.all">Барлығы</button>
+        <button type="button" data-cat="classic" aria-pressed="false" data-t="cat.classic">Классикалық</button>
+        <button type="button" data-cat="sport" aria-pressed="false" data-t="cat.sport">Спорттық</button>
+        <button type="button" data-cat="casual" aria-pressed="false" data-t="cat.casual">Еркін</button>
       </div>
-      <button class="btn btn--brown" type="button" id="add">+ Жаңа киім</button>
+      <button class="btn btn--brown" type="button" id="add" data-t="list.add">+ Жаңа киім</button>
     </div>
 
-    <p class="hint">Өлшемді басып ауыстырасыз: <b class="chip chip--ok">M</b> бар · <b class="chip chip--out">M</b> қазір жоқ (сайтта сызылып тұрады). Өзгерістер төмендегі «Сақтау» батырмасын басқанда ғана сайтқа шығады.</p>
+    <p class="hint" data-t-html="list.hint"></p>
 
     <div class="list" id="list" aria-live="polite"></div>
-    <p class="empty" id="empty" hidden>Бұл бөлімде киім жоқ.</p>
+    <p class="empty" id="empty" data-t="list.empty" hidden>Бұл бөлімде киім жоқ.</p>
   </section>
 
   <!-- Сақталмаған өзгерістер -->
   <div class="savebar" id="savebar" hidden>
-    <p class="savebar__text" id="savebar-text">Сақталмаған өзгерістер бар</p>
+    <p class="savebar__text" id="savebar-text"></p>
     <div class="savebar__btns">
-      <button class="btn btn--line btn--onDark" type="button" id="discard">Болдырмау</button>
-      <button class="btn btn--brown" type="button" id="save-all">Сақтау</button>
+      <button class="btn btn--line btn--onDark" type="button" id="discard" data-t="btn.cancel">Болдырмау</button>
+      <button class="btn btn--brown" type="button" id="save-all" data-t="btn.save">Сақтау</button>
     </div>
   </div>
 </div>
@@ -77,78 +98,79 @@
 <dialog class="ed" id="editor" aria-labelledby="ed-title">
   <form class="ed__box" id="ed-form" novalidate>
     <header class="ed__head">
-      <h2 class="h2" id="ed-title">Жаңа киім</h2>
-      <button class="x" type="button" data-close aria-label="Жабу">✕</button>
+      <h2 class="h2" id="ed-title"></h2>
+      <button class="x" type="button" data-close data-t-attr="aria-label:btn.close" aria-label="Жабу">✕</button>
     </header>
 
     <div class="ed__body">
       <div class="grid2">
-        <label class="fld"><span>Атауы</span><input id="e-name" placeholder="Мысалы: SEMSER ALATAU" required></label>
-        <label class="fld"><span>Бағасы, ₸</span><input id="e-price" type="number" min="0" step="100" inputmode="numeric" required></label>
-        <label class="fld"><span>Бөлімі</span>
+        <label class="fld"><span data-t="ed.name">Атауы</span><input id="e-name" data-t-attr="placeholder:ed.namePh" required></label>
+        <label class="fld"><span data-t="ed.price">Бағасы, ₸</span><input id="e-price" type="number" min="0" step="100" inputmode="numeric" required></label>
+        <label class="fld"><span data-t="ed.cat">Бөлімі</span>
           <select id="e-cat">
-            <option value="classic">Классикалық</option>
-            <option value="sport">Спорттық</option>
-            <option value="casual">Еркін</option>
+            <option value="classic" data-t="cat.classic">Классикалық</option>
+            <option value="sport" data-t="cat.sport">Спорттық</option>
+            <option value="casual" data-t="cat.casual">Еркін</option>
           </select>
         </label>
         <div class="fld fld--checks">
-          <label class="check"><input type="checkbox" id="e-visible" checked> Сайтта көрінеді</label>
-          <label class="check"><input type="checkbox" id="e-new"> «Жаңа» белгісі</label>
+          <label class="check"><input type="checkbox" id="e-visible" checked> <span data-t="ed.visible">Сайтта көрінеді</span></label>
+          <label class="check"><input type="checkbox" id="e-new"> <span data-t="ed.new">«Жаңа» белгісі</span></label>
         </div>
       </div>
 
       <fieldset class="box">
-        <legend>Өлшемдер</legend>
-        <p class="hint">Басқан сайын ауысады: <b class="chip chip--ok">бар</b> → <b class="chip chip--out">жоқ</b> → <b class="chip chip--off">сатылмайды</b></p>
+        <legend data-t="ed.sizes">Өлшемдер</legend>
+        <p class="hint" data-t-html="ed.sizesHint"></p>
         <div class="chips" id="e-sizes"></div>
         <div class="addsize">
-          <input id="e-size-new" placeholder="Басқа өлшем, мысалы 48 немесе 3XL" maxlength="8">
-          <button class="btn btn--line" type="button" id="e-size-add">Қосу</button>
+          <input id="e-size-new" data-t-attr="placeholder:ed.sizePh" maxlength="8">
+          <button class="btn btn--line" type="button" id="e-size-add" data-t="ed.sizeAdd">Қосу</button>
         </div>
       </fieldset>
 
       <fieldset class="box">
-        <legend>Фотолар</legend>
-        <p class="hint">Біріншісі карточкада көрінеді. Ретін ← → батырмаларымен ауыстырасыз.</p>
+        <legend data-t="ed.photos">Фотолар</legend>
+        <p class="hint" data-t="ed.photosHint"></p>
         <div class="photos" id="e-photos"></div>
         <label class="upload">
           <input type="file" id="e-files" accept="image/*" multiple>
-          <span>+ Фото қосу</span>
+          <span data-t="ed.photoAdd">+ Фото қосу</span>
         </label>
         <p class="hint" id="e-up" hidden></p>
       </fieldset>
 
       <fieldset class="box">
-        <legend>Мәтіндер</legend>
+        <legend data-t="ed.texts">Мәтіндер</legend>
         <div class="tabs tabs--sm" id="e-langs">
-          <button type="button" data-lang="kk" aria-pressed="true">Қазақша</button>
-          <button type="button" data-lang="ru" aria-pressed="false">Орысша</button>
-          <button type="button" data-lang="en" aria-pressed="false">English</button>
+          <button type="button" data-lang="kk" aria-pressed="true" data-t="ed.lang.kk">Қазақша</button>
+          <button type="button" data-lang="ru" aria-pressed="false" data-t="ed.lang.ru">Орысша</button>
+          <button type="button" data-lang="en" aria-pressed="false" data-t="ed.lang.en">English</button>
         </div>
         <div class="langpane">
-          <label class="fld"><span>Түрі</span><input id="e-type" placeholder="Мысалы: Жүн пальто"></label>
-          <label class="fld"><span>Сипаттамасы</span><textarea id="e-desc" rows="4"></textarea></label>
+          <label class="fld"><span data-t="ed.type">Түрі</span><input id="e-type" data-t-attr="placeholder:ed.typePh"></label>
+          <label class="fld"><span data-t="ed.desc">Сипаттамасы</span><textarea id="e-desc" rows="4"></textarea></label>
           <div class="grid2">
-            <label class="fld"><span>Матасы</span><input id="e-fabric" placeholder="Мысалы: 80% жүн, 20% кашемир"></label>
-            <label class="fld"><span>Түсі</span><input id="e-color" placeholder="Мысалы: Түйе жүні"></label>
+            <label class="fld"><span data-t="ed.fabric">Матасы</span><input id="e-fabric" data-t-attr="placeholder:ed.fabricPh"></label>
+            <label class="fld"><span data-t="ed.color">Түсі</span><input id="e-color" data-t-attr="placeholder:ed.colorPh"></label>
           </div>
         </div>
-        <p class="hint">Мәтіндер міндетті емес. Бос өріс сайтта көрсетілмейді; орысша немесе ағылшынша бос болса, қазақшасы шығады.</p>
+        <p class="hint" data-t="ed.textsHint"></p>
       </fieldset>
     </div>
 
     <footer class="ed__foot">
       <p class="err" id="e-err" role="alert" hidden></p>
-      <button class="btn btn--line" type="button" data-close>Болдырмау</button>
-      <button class="btn btn--dark" type="submit" id="e-save">Сақтау</button>
+      <button class="btn btn--line" type="button" data-close data-t="btn.cancel">Болдырмау</button>
+      <button class="btn btn--dark" type="submit" id="e-save" data-t="btn.save">Сақтау</button>
     </footer>
   </form>
 </dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="../js/config.js?v=20261203c"></script>
-<script type="module" src="admin.js?v=20261203c"></script>
+<script src="../js/config.js?v=20261203d"></script>
+<script src="i18n.js?v=20261203d"></script>
+<script type="module" src="admin.js?v=20261203d"></script>
 </body>
 </html>

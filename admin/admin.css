@@ -137,6 +137,32 @@ button.chip:hover { border-color: var(--ink); }
 .upload:hover span { background: var(--white); }
 .langpane { display: flex; flex-direction: column; gap: 12px; }
 
+/* ---------- Тіл ауыстырғыш ---------- */
+.lang { position: relative; }
+.lang__btn {
+  display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 10px;
+  border: 1px solid var(--sand); border-radius: 999px; background: var(--white); color: var(--ink);
+  font-size: 12px; font-weight: 700; letter-spacing: .04em;
+}
+.lang__btn:hover { border-color: var(--ink); }
+.lang__ico { width: 16px; height: 16px; }
+.lang__menu {
+  position: absolute; right: 0; top: calc(100% + 6px); z-index: 30; min-width: 150px;
+  display: flex; flex-direction: column; padding: 6px; border-radius: 8px;
+  background: var(--white); border: 1px solid var(--stone); box-shadow: 0 12px 30px rgba(0,0,0,.14);
+}
+.lang__menu button {
+  text-align: left; padding: 9px 12px; border: 0; border-radius: 5px; background: none; color: var(--ink); font-size: 14px;
+}
+.lang__menu button:hover { background: var(--paper); }
+.lang__menu button[aria-checked="true"] { font-weight: 700; }
+.lang__menu button[aria-checked="true"]::after { content: "✓"; float: right; color: var(--brown); }
+.top .lang__btn { background: transparent; color: var(--white); border-color: rgba(255,255,255,.3); }
+.top .lang__btn:hover { border-color: var(--white); }
+.top__right { align-items: center; }
+.login__top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.login__top .brand { margin-bottom: 0; }
+
 /* ---------- Баптаулар ---------- */
 .settings {
   display: grid; grid-template-columns: 1fr minmax(220px, 300px); gap: 8px 24px; align-items: end;
@@ -170,6 +196,11 @@ button.chip:hover { border-color: var(--ink); }
 .toast.is-bad { background: var(--bad); }
 
 @media (max-width: 760px) {
+  .top { padding: 12px 14px; gap: 10px; }
+  .top .brand { font-size: 14px; }
+  .top .brand span, .top .brand em { display: none; }
+  .top__right { gap: 12px; }
+  .top .link { font-size: 13px; white-space: nowrap; }
   .settings { grid-template-columns: 1fr; }
   .settings .err { grid-column: 1; }
   .savebar { bottom: 10px; padding: 10px 10px 10px 14px; flex-wrap: wrap; }

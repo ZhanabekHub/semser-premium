@@ -7,7 +7,64 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
 const STD_SIZES = ["S", "M", "L", "XL", "XXL"];
-const CATS = { classic: "Классикалық", sport: "Спорттық", casual: "Еркін" };
+
+/* ---------- Интерфейс тілі (kk / ru) ---------- */
+const DICT = window.ADMIN_I18N;
+const ed = $("#editor");
+const UI_LANGS = ["kk", "ru"];
+let ui = UI_LANGS.includes(localStorage.getItem("semser-admin-lang")) ? localStorage.getItem("semser-admin-lang") : "kk";
+const tr = (key, vars = {}) =>
+  (DICT[ui][key] ?? DICT.kk[key] ?? key).replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? "");
+
+let loginMsg = null; // [кілт, мәндер] — тіл ауысқанда қайта аудару үшін
+
+function applyUi() {
+  document.documentElement.lang = ui;
+  document.title = tr("title");
+  $$("[data-t]").forEach((el) => (el.textContent = tr(el.dataset.t)));
+  $$("[data-t-html]").forEach((el) => (el.innerHTML = tr(el.dataset.tHtml)));
+  $$("[data-t-attr]").forEach((el) => {
+    const [attr, key] = el.dataset.tAttr.split(":");
+    el.setAttribute(attr, tr(key));
+  });
+  $$(".lang__code").forEach((el) => (el.textContent = ui === "kk" ? "KZ" : "RU"));
+  $$("[data-set-lang]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.setLang === ui)));
+  if (loginMsg) $("#l-err").textContent = tr(...loginMsg);
+}
+
+/* тіл батырмасын екі жерге қоямыз: кіру беті мен жоғарғы жолақ */
+$$("[data-lang-slot]").forEach((slot) => slot.replaceWith($("#lang-tpl").content.cloneNode(true)));
+const closeLangMenus = () =>
+  $$(".lang").forEach((l) => {
+    $(".lang__menu", l).hidden = true;
+    $(".lang__btn", l).setAttribute("aria-expanded", "false");
+  });
+$$(".lang").forEach((l) => {
+  $(".lang__btn", l).addEventListener("click", (e) => {
+    e.stopPropagation();
+    const open = $(".lang__menu", l).hidden;
+    closeLangMenus();
+    $(".lang__menu", l).hidden = !open;
+    $(".lang__btn", l).setAttribute("aria-expanded", String(open));
+  });
+});
+$$("[data-set-lang]").forEach((b) =>
+  b.addEventListener("click", () => {
+    ui = b.dataset.setLang;
+    localStorage.setItem("semser-admin-lang", ui);
+    closeLangMenus();
+    applyUi();
+    if (!$("#app").hidden) render();
+    if (ed.open) {
+      renderSizes();
+      renderPhotos();
+      if (!draft.id) $("#ed-title").textContent = tr("ed.newTitle");
+    }
+  })
+);
+document.addEventListener("click", closeLangMenus);
+document.addEventListener("keydown", (e) => e.key === "Escape" && closeLangMenus());
+applyUi();
 const BUCKET = "products";
 const LANGS = ["kk", "ru", "en"];
 const TEXT_FIELDS = { type: "e-type", descr: "e-desc", fabric: "e-fabric", color: "e-color" };
@@ -29,7 +86,8 @@ function toast(msg, bad = false) {
 /* ---------- Supabase ---------- */
 if (!CFG.supabaseUrl || !CFG.supabaseKey) {
   $("#login").hidden = false;
-  $("#l-err").textContent = "Supabase кілттері js/config.js файлында көрсетілмеген.";
+  loginMsg = ["login.noConfig"];
+  $("#l-err").textContent = tr("login.noConfig");
   $("#l-err").hidden = false;
   $("#login-form button").disabled = true;
   throw new Error("Supabase config missing");
@@ -75,7 +133,7 @@ const waDirty = () => waDigits(waInput.value) !== waSaved && waDigits(waInput.va
 function updateBar() {
   const n = products.filter(isDirty).length + (waDirty() ? 1 : 0);
   $("#savebar").hidden = n === 0;
-  $("#savebar-text").textContent = `Сақталмаған өзгеріс: ${n}`;
+  $("#savebar-text").textContent = tr("save.count", { n });
   $(".settings").classList.toggle("is-dirty", waDirty());
 }
 
@@ -84,7 +142,7 @@ $("#discard").addEventListener("click", () => {
   waInput.value = waFormat(waSaved);
   $("#s-wa-err").hidden = true;
   render();
-  toast("Өзгерістер болдырылмады");
+  toast(tr("save.discarded"));
 });
 
 $("#save-all").addEventListener("click", async () => {
@@ -117,8 +175,8 @@ $("#save-all").addEventListener("click", async () => {
   btn.disabled = false;
   render();
   const failed = results.filter((r) => r.status === "rejected");
-  if (failed.length) toast("Кейбірі сақталмады — " + failed[0].reason.message, true);
-  else toast("Сақталды. Сайтта бірден көрінеді.");
+  if (failed.length) toast(tr("save.partial", { msg: failed[0].reason.message }), true);
+  else toast(tr("save.done"));
 });
 
 window.addEventListener("beforeunload", (e) => {
@@ -133,7 +191,7 @@ async function showApp() {
   const { data: ok, error } = await sb.rpc("is_admin");
   if (error || !ok) {
     await sb.auth.signOut();
-    showLogin(error ? "Байланыс қатесі: " + error.message : "Бұл email админдер тізімінде жоқ.");
+    showLogin(error ? ["login.netErr", { msg: error.message }] : ["login.notAdmin"]);
     return;
   }
   $("#login").hidden = true;
@@ -141,10 +199,11 @@ async function showApp() {
   await load();
 }
 
-function showLogin(msg = "") {
+function showLogin(msg = null) {
   $("#app").hidden = true;
   $("#login").hidden = false;
-  $("#l-err").textContent = msg;
+  loginMsg = msg;
+  $("#l-err").textContent = msg ? tr(...msg) : "";
   $("#l-err").hidden = !msg;
 }
 
@@ -157,7 +216,7 @@ $("#login-form").addEventListener("submit", async (e) => {
     password: $("#l-pass").value
   });
   btn.disabled = false;
-  if (error) return showLogin("Email немесе құпиясөз қате.");
+  if (error) return showLogin(["login.bad"]);
   $("#l-pass").value = "";
   showApp();
 });
@@ -173,10 +232,10 @@ async function load() {
     sb.from("products").select("*").order("sort").order("name"),
     sb.from("settings").select("key,value")
   ]);
-  if (error) return toast("Каталог жүктелмеді: " + error.message, true);
+  if (error) return toast(tr("list.loadErr", { msg: error.message }), true);
   products = data;
   saved = Object.fromEntries(products.map((p) => [p.id, snap(p)]));
-  if (st.error) toast("Баптаулар кестесі жоқ: supabase/settings.sql файлын орындаңыз.", true);
+  if (st.error) toast(tr("set.noTable"), true);
   waSaved = waDigits(st.data?.find((r) => r.key === "whatsapp")?.value || "");
   waInput.value = waFormat(waSaved);
   render();
@@ -193,26 +252,26 @@ function render() {
         <img class="row__img" src="${esc(imgUrl(p.photos[0]))}" alt="">
         <div>
           <p class="row__name">${esc(p.name)}</p>
-          <p class="row__meta">${esc(p.type?.kk)} · ${CATS[p.cat] || p.cat}</p>
+          <p class="row__meta">${[p.type?.[ui] || p.type?.kk, tr("cat." + p.cat)].filter(Boolean).map(esc).join(" · ")}</p>
           <p class="row__price">${fmtPrice(p.price)}</p>
           <div class="row__badges">
-            ${p.is_new ? `<span class="badge">Жаңа</span>` : ""}
-            ${out ? `<span class="badge badge--out">Таусылды</span>` : ""}
-            ${p.visible ? "" : `<span class="badge">Жасырын</span>`}
+            ${p.is_new ? `<span class="badge">${tr("badge.new")}</span>` : ""}
+            ${out ? `<span class="badge badge--out">${tr("badge.out")}</span>` : ""}
+            ${p.visible ? "" : `<span class="badge">${tr("badge.hidden")}</span>`}
           </div>
         </div>
         <div class="row__sizes">
           ${p.sizes
             .map(
               (x, i) =>
-                `<button type="button" class="chip ${x.ok ? "chip--ok" : "chip--out"}" data-size="${i}" title="${x.ok ? "Бар — басып «жоқ» қылу" : "Жоқ — басып «бар» қылу"}">${esc(x.s)}</button>`
+                `<button type="button" class="chip ${x.ok ? "chip--ok" : "chip--out"}" data-size="${i}" title="${tr(x.ok ? "size.okTitle" : "size.outTitle")}">${esc(x.s)}</button>`
             )
             .join("")}
         </div>
         <div class="row__actions">
-          <label class="switch" title="Сайтта көрсету"><input type="checkbox" data-visible ${p.visible ? "checked" : ""}> Сайтта</label>
-          <button class="icon-btn" type="button" data-edit aria-label="Өңдеу">✎</button>
-          <button class="icon-btn icon-btn--bad" type="button" data-del aria-label="Өшіру">🗑</button>
+          <label class="switch" title="${tr("row.visibleTitle")}"><input type="checkbox" data-visible ${p.visible ? "checked" : ""}> ${tr("row.visible")}</label>
+          <button class="icon-btn" type="button" data-edit aria-label="${tr("row.edit")}" title="${tr("row.edit")}">✎</button>
+          <button class="icon-btn icon-btn--bad" type="button" data-del aria-label="${tr("row.del")}" title="${tr("row.del")}">🗑</button>
         </div>
       </article>`;
     })
@@ -250,14 +309,14 @@ $("#list").addEventListener("change", (e) => {
 });
 
 async function remove(p) {
-  if (!confirm(`«${p.name}» біржола өшірілсін бе?\nФотоларымен бірге жойылады, қайтару мүмкін емес.\n\nУақытша алып тастау үшін «Сайтта» қосқышын өшірген дұрыс.`)) return;
+  if (!confirm(tr("del.confirm", { name: p.name }))) return;
   const { error } = await sb.from("products").delete().eq("id", p.id);
-  if (error) return toast("Өшірілмеді: " + error.message, true);
+  if (error) return toast(tr("del.err", { msg: error.message }), true);
   await deleteFiles(p.photos);
   products = products.filter((x) => x !== p);
   delete saved[p.id];
   render();
-  toast(`${p.name} өшірілді`);
+  toast(tr("del.done", { name: p.name }));
 }
 
 /* ---------- Фото қоймасы ---------- */
@@ -281,7 +340,6 @@ async function shrink(file) {
 }
 
 /* ---------- Өңдеу терезесі ---------- */
-const ed = $("#editor");
 let draft = null;      // өңделіп жатқан киім
 let sizeState = [];    // [{s, st: "ok" | "out" | "off"}]
 let lang = "kk";
@@ -305,7 +363,7 @@ function openEditor(p = null) {
   uploaded = [];
   removed = [];
 
-  $("#ed-title").textContent = isNew ? "Жаңа киім" : draft.name;
+  $("#ed-title").textContent = isNew ? tr("ed.newTitle") : draft.name;
   $("#e-name").value = draft.name;
   $("#e-price").value = draft.price;
   $("#e-cat").value = draft.cat;
@@ -324,9 +382,8 @@ function openEditor(p = null) {
 }
 
 function renderSizes() {
-  const label = { ok: "бар", out: "қазір жоқ", off: "сатылмайды" };
   $("#e-sizes").innerHTML = sizeState
-    .map((x, i) => `<button type="button" class="chip chip--${x.st}" data-i="${i}" title="${label[x.st]}">${esc(x.s)}</button>`)
+    .map((x, i) => `<button type="button" class="chip chip--${x.st}" data-i="${i}" title="${tr("ed.st." + x.st)}">${esc(x.s)}</button>`)
     .join("");
 }
 $("#e-sizes").addEventListener("click", (e) => {
@@ -355,11 +412,11 @@ function renderPhotos() {
       (u, i) => `
       <div class="ph">
         <img src="${esc(imgUrl(u))}" alt="">
-        ${i === 0 ? `<span class="ph__tag">Негізгі</span>` : ""}
+        ${i === 0 ? `<span class="ph__tag">${tr("ed.photoMain")}</span>` : ""}
         <div class="ph__tools">
-          <button type="button" data-move="-1" data-i="${i}" ${i === 0 ? "disabled" : ""} aria-label="Солға">←</button>
-          <button type="button" data-rm data-i="${i}" aria-label="Фотоны алып тастау">✕</button>
-          <button type="button" data-move="1" data-i="${i}" ${i === list.length - 1 ? "disabled" : ""} aria-label="Оңға">→</button>
+          <button type="button" data-move="-1" data-i="${i}" ${i === 0 ? "disabled" : ""} aria-label="${tr("ed.photoLeft")}">←</button>
+          <button type="button" data-rm data-i="${i}" aria-label="${tr("ed.photoRm")}">✕</button>
+          <button type="button" data-move="1" data-i="${i}" ${i === list.length - 1 ? "disabled" : ""} aria-label="${tr("ed.photoRight")}">→</button>
         </div>
       </div>`
     )
@@ -384,7 +441,7 @@ $("#e-files").addEventListener("change", async (e) => {
   const note = $("#e-up");
   for (const [n, file] of files.entries()) {
     note.hidden = false;
-    note.textContent = `Жүктелуде: ${n + 1} / ${files.length}…`;
+    note.textContent = tr("ed.uploading", { i: n + 1, n: files.length });
     try {
       const blob = await shrink(file);
       const path = `${draft._key}/${Date.now()}-${Math.random().toString(36).slice(2, 6)}.jpg`;
@@ -395,7 +452,7 @@ $("#e-files").addEventListener("change", async (e) => {
       uploaded.push(url);
       renderPhotos();
     } catch (err) {
-      toast(`«${file.name}» жүктелмеді: ${err.message || err}`, true);
+      toast(tr("ed.uploadErr", { file: file.name, msg: err.message || err }), true);
     }
   }
   note.hidden = true;
@@ -437,10 +494,10 @@ $("#ed-form").addEventListener("submit", async (e) => {
   };
   const name = $("#e-name").value.trim();
   const price = parseInt($("#e-price").value, 10);
-  if (!name) return err("Атауын жазыңыз."), $("#e-name").focus();
-  if (!(price >= 0)) return err("Бағасын жазыңыз."), $("#e-price").focus();
+  if (!name) return err(tr("ed.errName")), $("#e-name").focus();
+  if (!(price >= 0)) return err(tr("ed.errPrice")), $("#e-price").focus();
   const sizes = sizeState.filter((x) => x.st !== "off").map((x) => ({ s: x.s, ok: x.st === "ok" }));
-  if (!sizes.length) return err("Кемінде бір өлшем белгілеңіз.");
+  if (!sizes.length) return err(tr("ed.errSizes"));
 
   let id = draft.id;
   if (!id) {
@@ -459,7 +516,7 @@ $("#ed-form").addEventListener("submit", async (e) => {
   $("#e-save").disabled = true;
   const { data, error } = await sb.from("products").upsert(row).select().single();
   $("#e-save").disabled = false;
-  if (error) return err("Сақталмады: " + error.message);
+  if (error) return err(tr("ed.errSave", { msg: error.message }));
 
   await deleteFiles(removed);
   uploaded = [];
@@ -470,7 +527,7 @@ $("#ed-form").addEventListener("submit", async (e) => {
   products.sort((a, b) => a.sort - b.sort || a.name.localeCompare(b.name));
   render();
   closeEditor();
-  toast(`${name} сақталды`);
+  toast(tr("ed.saved", { name }));
 });
 
 $("#add").addEventListener("click", () => openEditor());
