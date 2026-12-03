@@ -371,24 +371,35 @@ async function translate(text, to) {
 }
 
 /* қазақша мәтінді орысша мен ағылшыншаға аударады; fields — қай өрістер */
-async function translateFields(fields) {
+/* Қазақша — негізгі мәтін. Әр өрісте src = аударма жасалған қазақша мәтін.
+   kk бос → ru/en тазаланады; kk ≠ src (немесе force) → қайта аударылады;
+   kk өзгермесе — орысша/ағылшынша түзетулер сақталады. */
+async function syncTexts(item, force = false) {
   let failed = false;
-  for (const f of fields) {
-    const kk = draft[f]?.kk || "";
-    for (const to of ["ru", "en"]) {
-      if (!kk) {
-        delete draft[f][to];
-        continue;
-      }
-      try {
-        draft[f][to] = await translate(kk, to);
-      } catch {
-        delete draft[f][to]; // аударылмаса — сайтта қазақшасы шығады, ескі мәтін қалмайды
-        failed = true;
-      }
+  let changed = false;
+  for (const f of Object.keys(TEXT_FIELDS)) {
+    const o = (item[f] = { ...(item[f] || {}) });
+    const kk = o.kk || "";
+    if (!kk) {
+      if (o.ru || o.en || o.src) changed = true;
+      delete o.ru; delete o.en; delete o.src;
+      continue;
+    }
+    if (!force && o.src === kk) continue;
+    changed = true;
+    try {
+      const [ru, en] = [await translate(kk, "ru"), await translate(kk, "en")];
+      Object.assign(o, { ru, en, src: kk });
+    } catch {
+      delete o.ru; delete o.en; delete o.src; // аударылмаса — сайтта қазақшасы шығады, ескі мәтін қалмайды
+      failed = true;
     }
   }
-  return !failed;
+  return { ok: !failed, changed };
+}
+async function translateFields(_fields, force = false) {
+  const r = await syncTexts(draft, force);
+  return r.ok;
 }
 
 const slug = (name) =>
@@ -526,7 +537,7 @@ $("#e-translate").addEventListener("click", async () => {
   const b = $("#e-translate");
   b.disabled = true;
   b.textContent = tr("ed.translating");
-  const ok = await translateFields(Object.keys(TEXT_FIELDS));
+  const ok = await translateFields(null, true);
   b.disabled = false;
   b.textContent = tr("ed.translate");
   origKk = Object.fromEntries(Object.keys(TEXT_FIELDS).map((f) => [f, draft[f]?.kk || ""]));
@@ -588,14 +599,10 @@ $("#ed-form").addEventListener("submit", async (e) => {
   };
 
   $("#e-save").disabled = true;
-  const changed = Object.keys(TEXT_FIELDS).filter((f) => (draft[f]?.kk || "") !== origKk[f]);
-  let trOk = true;
-  if (changed.length) {
-    $("#e-save").textContent = tr("ed.translating");
-    trOk = await translateFields(changed);
-    $("#e-save").textContent = tr("btn.save");
-    Object.assign(row, { type: draft.type, descr: draft.descr, fabric: draft.fabric, color: draft.color });
-  }
+  $("#e-save").textContent = tr("ed.translating");
+  const trOk = await translateFields();
+  $("#e-save").textContent = tr("btn.save");
+  Object.assign(row, { type: draft.type, descr: draft.descr, fabric: draft.fabric, color: draft.color });
   const { data, error } = await sb.from("products").upsert(row).select().single();
   $("#e-save").disabled = false;
   if (error) return err(tr("ed.errSave", { msg: error.message }));
@@ -614,6 +621,29 @@ $("#ed-form").addEventListener("submit", async (e) => {
 });
 
 $("#add").addEventListener("click", () => openEditor());
+
+/* Барлық киімнің аудармасын қазақшаға сәйкестендіру */
+$("#sync-all").addEventListener("click", async () => {
+  if (!confirm(tr("sync.confirm"))) return;
+  const b = $("#sync-all");
+  b.disabled = true;
+  let done = 0, failed = 0;
+  for (const p of products) {
+    b.textContent = tr("sync.progress", { i: ++done, n: products.length });
+    const item = structuredClone(p);
+    const r = await syncTexts(item);
+    if (!r.ok) failed++;
+    if (!r.changed) continue;
+    const fields = { type: item.type, descr: item.descr, fabric: item.fabric, color: item.color, updated_at: new Date().toISOString() };
+    const { data, error } = await sb.from("products").update(fields).eq("id", p.id).select().single();
+    if (error) { failed++; continue; }
+    Object.assign(p, data);
+  }
+  b.disabled = false;
+  b.textContent = tr("sync.btn");
+  render();
+  toast(failed ? tr("sync.partial", { n: failed }) : tr("sync.done"), !!failed);
+});
 
 /* ---------- Бастау ---------- */
 const { data: { session } } = await sb.auth.getSession();
