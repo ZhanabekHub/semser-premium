@@ -581,8 +581,10 @@ img.is-missing { opacity: 0; }
   .modal__box { max-height: 100svh; height: 100%; }
   .modal__close { position: fixed; }
   .gallery__stage { height: min(56svh, 118vw); }
+  /* телефонда фото саусақпен сырғытылады және кіші фотолар бар — бағыттауыштар ✕ батырмасымен қабаттасып қалмас үшін жасырылады */
+  .gallery__nav { display: none; }
   .modal__actions {
-    position: sticky; bottom: 0; flex-wrap: nowrap; gap: 8px;
+    position: sticky; bottom: 0; flex-wrap: nowrap; gap: 8px; margin-top: 28px;
     margin-inline: calc(clamp(28px, 4vw, 48px) * -1); padding: 12px clamp(28px, 4vw, 48px) calc(12px + env(safe-area-inset-bottom));
     background: var(--paper); border-top: 1px solid var(--sand);
   }
