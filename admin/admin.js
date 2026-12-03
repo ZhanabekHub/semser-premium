@@ -439,7 +439,6 @@ $("#ed-form").addEventListener("submit", async (e) => {
   const price = parseInt($("#e-price").value, 10);
   if (!name) return err("Атауын жазыңыз."), $("#e-name").focus();
   if (!(price >= 0)) return err("Бағасын жазыңыз."), $("#e-price").focus();
-  if (!draft.type.kk) return setLang("kk"), err("Қазақша «Түрі» өрісін толтырыңыз."), $("#e-type").focus();
   const sizes = sizeState.filter((x) => x.st !== "off").map((x) => ({ s: x.s, ok: x.st === "ok" }));
   if (!sizes.length) return err("Кемінде бір өлшем белгілеңіз.");
 

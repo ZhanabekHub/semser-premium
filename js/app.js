@@ -49,6 +49,8 @@
   }
 
   const soldOut = (p) => !p.sizes.some((x) => x.ok);
+  /* "SEMSER ALATAU (Жүн пальто)" — түрі бос болса, тек атауы */
+  const label = (p) => p.name + (p.type[state.lang] ? ` (${p.type[state.lang]})` : "");
   const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const LANGS = ["kk", "ru", "en"];
 
@@ -170,11 +172,11 @@
       <article class="card">
         <button class="card__hit" type="button" data-id="${esc(p.id)}" aria-label="${esc(p.name)} — ${t("card.open")}"></button>
         ${soldOut(p) ? `<span class="card__tag card__tag--out">${t("card.out")}</span>` : p.isNew ? `<span class="card__tag">${t("card.new")}</span>` : ""}
-        <div class="card__media"><img src="${esc(photos(p)[0])}" alt="${esc(p.name)}, ${esc(p.type[state.lang])}" loading="lazy"></div>
+        <div class="card__media"><img src="${esc(photos(p)[0])}" alt="${esc(p.name)}${p.type[state.lang] ? ", " + esc(p.type[state.lang]) : ""}" loading="lazy"></div>
         <div class="card__body">
           <div>
             <h3 class="card__name">${esc(p.name)}</h3>
-            <p class="card__type">${esc(p.type[state.lang])}</p>
+            ${p.type[state.lang] ? `<p class="card__type">${esc(p.type[state.lang])}</p>` : ""}
             <p class="card__price">${fmtPrice(p.price)}</p>
           </div>
         </div>
@@ -215,12 +217,18 @@
   function fillModal() {
     const p = state.product;
     const L = state.lang;
-    $("#m-type").textContent = p.type[L];
+    /* бос мәтін сайтта көрсетілмейді */
+    const put = (id, text, box = $(id)) => {
+      $(id).textContent = text || "";
+      box.hidden = !text;
+    };
+    put("#m-type", p.type[L]);
     $("#m-name").textContent = p.name;
     $("#m-price").textContent = fmtPrice(p.price);
-    $("#m-desc").textContent = p.desc[L];
-    $("#m-fabric").textContent = p.fabric[L];
-    $("#m-color").textContent = p.color[L];
+    put("#m-desc", p.desc[L]);
+    put("#m-fabric", p.fabric[L], $("#m-fabric").parentElement);
+    put("#m-color", p.color[L], $("#m-color").parentElement);
+    $(".specs", modal).hidden = !p.fabric[L] && !p.color[L];
 
     const sizes = $("#m-sizes");
     sizes.innerHTML = p.sizes
@@ -284,7 +292,7 @@
   function productLine(p) {
     return t("wa.product")
       .replace("{name}", p.name)
-      .replace("{type}", p.type[state.lang])
+      .replace(" ({type})", p.type[state.lang] ? ` (${p.type[state.lang]})` : "")
       .replace("{price}", fmtPrice(p.price));
   }
 
@@ -303,7 +311,8 @@
     const p = state.product;
     const L = state.lang;
     $("#r-thumb").src = photos(p)[0];
-    $("#r-type").textContent = p.type[L];
+    $("#r-type").textContent = p.type[L] || "";
+    $("#r-type").hidden = !p.type[L];
     $("#r-name").textContent = p.name;
     $("#r-price").textContent = fmtPrice(p.price);
     $("#mf-size").innerHTML = p.sizes
@@ -360,7 +369,7 @@
       `${t("wa.req")} — SEMSER PREMIUM`,
       `${t("wa.req.name")}: ${name.value.trim()}`,
       `${t("wa.req.phone")}: ${phone.value.trim()}`,
-      `${t("wa.req.interest")}: ${p.name} (${p.type[state.lang]}), ${fmtPrice(p.price)}`,
+      `${t("wa.req.interest")}: ${label(p)}, ${fmtPrice(p.price)}`,
       `${t("wa.size")}${state.size || t("card.out")}`
     ];
 
@@ -386,7 +395,7 @@
       .map(
         (c) =>
           `<optgroup label="${t("tab." + c)}">${PRODUCTS.filter((p) => p.cat === c)
-            .map((p) => `<option value="${esc(p.id)}">${esc(p.name)} — ${esc(p.type[state.lang])}</option>`)
+            .map((p) => `<option value="${esc(p.id)}">${esc(p.name)}${p.type[state.lang] ? " — " + esc(p.type[state.lang]) : ""}</option>`)
             .join("")}</optgroup>`
       )
       .join("");
@@ -442,7 +451,7 @@
       `${t("wa.req")} — SEMSER PREMIUM`,
       `${t("wa.req.name")}: ${name.value.trim()}`,
       `${t("wa.req.phone")}: ${phone.value.trim()}`,
-      `${t("wa.req.interest")}: ${p ? `${p.name} (${p.type[state.lang]}), ${fmtPrice(p.price)}` : t("form.interest.any")}`
+      `${t("wa.req.interest")}: ${p ? `${label(p)}, ${fmtPrice(p.price)}` : t("form.interest.any")}`
     ];
     const c = $("#f-comment").value.trim();
     if (c) lines.push(`${t("wa.req.comment")}: ${c}`);
