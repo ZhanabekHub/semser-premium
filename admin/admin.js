@@ -622,28 +622,6 @@ $("#ed-form").addEventListener("submit", async (e) => {
 
 $("#add").addEventListener("click", () => openEditor());
 
-/* Барлық киімнің аудармасын қазақшаға сәйкестендіру */
-$("#sync-all").addEventListener("click", async () => {
-  if (!confirm(tr("sync.confirm"))) return;
-  const b = $("#sync-all");
-  b.disabled = true;
-  let done = 0, failed = 0;
-  for (const p of products) {
-    b.textContent = tr("sync.progress", { i: ++done, n: products.length });
-    const item = structuredClone(p);
-    const r = await syncTexts(item);
-    if (!r.ok) failed++;
-    if (!r.changed) continue;
-    const fields = { type: item.type, descr: item.descr, fabric: item.fabric, color: item.color, updated_at: new Date().toISOString() };
-    const { data, error } = await sb.from("products").update(fields).eq("id", p.id).select().single();
-    if (error) { failed++; continue; }
-    Object.assign(p, data);
-  }
-  b.disabled = false;
-  b.textContent = tr("sync.btn");
-  render();
-  toast(failed ? tr("sync.partial", { n: failed }) : tr("sync.done"), !!failed);
-});
 
 /* ---------- Бастау ---------- */
 const { data: { session } } = await sb.auth.getSession();
