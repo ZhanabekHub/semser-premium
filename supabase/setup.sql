@@ -78,3 +78,27 @@ insert into public.products (id, cat, name, price, is_new, visible, sort, type, 
   ('arna', 'casual', 'SEMSER ARNA', 38900, false, true, 80, '{"kk":"Меринос водолазка","ru":"Водолазка из мериноса","en":"Merino roll-neck"}'::jsonb, '{"kk":"Жұқа меринос жүнінен тоқылған водолазка. Денені қышымайды, пиджактың астына да, жалғыз да киюге болады.","ru":"Тонкая водолазка из мериноса. Не колется, носится под пиджак или сама по себе.","en":"A fine-gauge merino roll-neck. It doesn''t itch and works under a jacket or on its own."}'::jsonb, '{"kk":"100% меринос жүні","ru":"100% шерсть мериноса","en":"100% merino wool"}'::jsonb, '{"kk":"Даршын","ru":"Корица","en":"Cinnamon"}'::jsonb, '[{"s":"S","ok":true},{"s":"M","ok":true},{"s":"L","ok":true},{"s":"XL","ok":true},{"s":"XXL","ok":true}]'::jsonb, '["assets/img/products/arna-1.jpg","assets/img/products/arna-2.jpg"]'::jsonb),
   ('keruen', 'casual', 'SEMSER KERUEN', 36900, false, true, 90, '{"kk":"Чинос шалбар","ru":"Брюки чинос","en":"Chino trousers"}'::jsonb, '{"kk":"Тік пішінді мақта чинос. Ақ көйлекпен де, свитермен де үйлеседі. Белінде жасырын силикон жолақ — көйлек шықпайды.","ru":"Хлопковые чинос прямого кроя. Сочетаются и с белой рубашкой, и со свитером. Силиконовая полоска на поясе держит заправленную рубашку.","en":"Straight-leg cotton chinos that pair with a white shirt or a sweater. A silicone strip inside the waistband keeps a tucked shirt in place."}'::jsonb, '{"kk":"98% мақта, 2% эластан","ru":"98% хлопок, 2% эластан","en":"98% cotton, 2% elastane"}'::jsonb, '{"kk":"Хаки-құм","ru":"Бежевый хаки","en":"Khaki"}'::jsonb, '[{"s":"S","ok":true},{"s":"M","ok":true},{"s":"L","ok":true},{"s":"XL","ok":true},{"s":"XXL","ok":true}]'::jsonb, '["assets/img/products/keruen-1.jpg","assets/img/products/keruen-2.jpg"]'::jsonb)
 on conflict (id) do nothing;
+
+-- 6. Сайт баптаулары (WhatsApp нөмірі)
+create table if not exists public.settings (
+  key        text primary key,
+  value      text not null default '',
+  updated_at timestamptz not null default now()
+);
+
+alter table public.settings enable row level security;
+
+drop policy if exists "settings: read" on public.settings;
+create policy "settings: read" on public.settings
+  for select using (true);
+
+drop policy if exists "settings: admin write" on public.settings;
+create policy "settings: admin write" on public.settings
+  for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
+grant select on public.settings to anon, authenticated;
+grant insert, update, delete on public.settings to authenticated;
+
+-- WhatsApp нөмірі: тек цифрлар, ел кодымен (Қазақстан — 7)
+insert into public.settings (key, value) values ('whatsapp', '77000000000')
+on conflict (key) do nothing;

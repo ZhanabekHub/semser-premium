@@ -19,18 +19,32 @@
   });
   let PRODUCTS = window.SEMSER_PRODUCTS.map(fromLocal);
 
+  /* "77001234567" -> "+7 700 123 45 67" */
+  const phoneText = (d) =>
+    d.length === 11 ? `+${d[0]} ${d.slice(1, 4)} ${d.slice(4, 7)} ${d.slice(7, 9)} ${d.slice(9)}` : "+" + d;
+
+  const sbGet = async (q) => {
+    const res = await fetch(`${CFG.supabaseUrl}/rest/v1/${q}`, {
+      headers: { apikey: CFG.supabaseKey, Authorization: `Bearer ${CFG.supabaseKey}` }
+    });
+    if (!res.ok) throw new Error(res.status);
+    return res.json();
+  };
+
   async function loadCatalog() {
     if (!CFG.supabaseUrl || !CFG.supabaseKey) return;
-    try {
-      const res = await fetch(
-        `${CFG.supabaseUrl}/rest/v1/products?select=*&visible=eq.true&order=sort.asc,name.asc`,
-        { headers: { apikey: CFG.supabaseKey, Authorization: `Bearer ${CFG.supabaseKey}` } }
-      );
-      if (!res.ok) throw new Error(res.status);
-      const rows = await res.json();
-      if (Array.isArray(rows)) PRODUCTS = rows.map(fromDb);
-    } catch (err) {
-      console.warn("Каталог Supabase-тен жүктелмеді, жергілікті нұсқа көрсетіледі.", err);
+    const [products, settings] = await Promise.allSettled([
+      sbGet("products?select=*&visible=eq.true&order=sort.asc,name.asc"),
+      sbGet("settings?select=key,value")
+    ]);
+    if (products.status === "fulfilled" && Array.isArray(products.value)) PRODUCTS = products.value.map(fromDb);
+    else console.warn("Каталог Supabase-тен жүктелмеді, жергілікті нұсқа көрсетіледі.", products.reason);
+    if (settings.status === "fulfilled" && Array.isArray(settings.value)) {
+      const wa = (settings.value.find((r) => r.key === "whatsapp")?.value || "").replace(/\D/g, "");
+      if (wa.length >= 10) {
+        CFG.whatsapp = wa;
+        CFG.phoneText = phoneText(wa);
+      }
     }
   }
 
@@ -95,7 +109,8 @@
   );
 
   /* ---------- Contacts ---------- */
-  $$("[data-phone-text]").forEach((a) => (a.textContent = CFG.phoneText));
+  const fillPhone = () => $$("[data-phone-text]").forEach((a) => (a.textContent = CFG.phoneText));
+  fillPhone();
   $$(".js-social").forEach((a) => (a.href = CFG.socials[a.dataset.social] || "#"));
   $("#year").textContent = new Date().getFullYear();
 
@@ -446,7 +461,7 @@
   applyLang();
   document.documentElement.classList.add("is-ready");
   loadCatalog().then(() => {
-    renderGrid();
-    fillInterest();
+    fillPhone();
+    applyLang(); // каталог пен WhatsApp сілтемелерін жаңартады
   });
 })();

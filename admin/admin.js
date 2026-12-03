@@ -38,6 +38,95 @@ const sb = createClient(CFG.supabaseUrl, CFG.supabaseKey);
 
 let products = [];
 let filter = "";
+let saved = {};      // сақталған күйі: id -> JSON (өлшемдер мен көрінуі)
+let waSaved = "";    // сақталған WhatsApp нөмірі (тек цифрлар)
+
+const snap = (p) => JSON.stringify({ sizes: p.sizes, visible: p.visible });
+const isDirty = (p) => saved[p.id] !== snap(p);
+
+/* ---------- WhatsApp нөмірі ---------- */
+const waDigits = (v) => {
+  let d = v.replace(/\D/g, "");
+  if (d[0] === "8") d = "7" + d.slice(1);
+  if (d && d[0] !== "7") d = "7" + d;
+  return d.slice(0, 11);
+};
+const waFormat = (d) => {
+  if (!d) return "";
+  const r = d.slice(1);
+  return "+7 " + [r.slice(0, 3), r.slice(3, 6), r.slice(6, 8), r.slice(8, 10)].filter(Boolean).join(" ");
+};
+const waInput = $("#s-wa");
+waInput.addEventListener("focus", () => {
+  if (!waInput.value) waInput.value = "+7 7";
+});
+waInput.addEventListener("input", () => {
+  waInput.value = waFormat(waDigits(waInput.value));
+  $("#s-wa-err").hidden = true;
+  updateBar();
+});
+waInput.addEventListener("blur", () => {
+  if (waDigits(waInput.value).length <= 2) waInput.value = waFormat(waSaved);
+  updateBar();
+});
+const waDirty = () => waDigits(waInput.value) !== waSaved && waDigits(waInput.value).length > 2;
+
+/* ---------- Сақтау жолағы ---------- */
+function updateBar() {
+  const n = products.filter(isDirty).length + (waDirty() ? 1 : 0);
+  $("#savebar").hidden = n === 0;
+  $("#savebar-text").textContent = `Сақталмаған өзгеріс: ${n}`;
+  $(".settings").classList.toggle("is-dirty", waDirty());
+}
+
+$("#discard").addEventListener("click", () => {
+  for (const p of products) if (isDirty(p)) Object.assign(p, JSON.parse(saved[p.id]));
+  waInput.value = waFormat(waSaved);
+  $("#s-wa-err").hidden = true;
+  render();
+  toast("Өзгерістер болдырылмады");
+});
+
+$("#save-all").addEventListener("click", async () => {
+  const wa = waDigits(waInput.value);
+  if (waDirty() && wa.length !== 11) {
+    $("#s-wa-err").hidden = false;
+    waInput.focus();
+    return;
+  }
+  const btn = $("#save-all");
+  btn.disabled = true;
+  const now = new Date().toISOString();
+  const jobs = products.filter(isDirty).map((p) =>
+    sb.from("products").update({ sizes: p.sizes, visible: p.visible, updated_at: now }).eq("id", p.id).select().single()
+      .then(({ data, error }) => {
+        if (error) throw new Error(`${p.name}: ${error.message}`);
+        Object.assign(p, data);
+        saved[p.id] = snap(p);
+      })
+  );
+  if (waDirty())
+    jobs.push(
+      sb.from("settings").upsert({ key: "whatsapp", value: wa, updated_at: now })
+        .then(({ error }) => {
+          if (error) throw new Error("WhatsApp: " + error.message);
+          waSaved = wa;
+        })
+    );
+  const results = await Promise.allSettled(jobs);
+  btn.disabled = false;
+  render();
+  const failed = results.filter((r) => r.status === "rejected");
+  if (failed.length) toast("Кейбірі сақталмады — " + failed[0].reason.message, true);
+  else toast("Сақталды. Сайтта бірден көрінеді.");
+});
+
+window.addEventListener("beforeunload", (e) => {
+  if (!$("#savebar").hidden) {
+    e.preventDefault();
+    e.returnValue = "";
+  }
+});
 
 /* ---------- Кіру / шығу ---------- */
 async function showApp() {
@@ -80,9 +169,16 @@ $("#logout").addEventListener("click", async () => {
 
 /* ---------- Тізім ---------- */
 async function load() {
-  const { data, error } = await sb.from("products").select("*").order("sort").order("name");
+  const [{ data, error }, st] = await Promise.all([
+    sb.from("products").select("*").order("sort").order("name"),
+    sb.from("settings").select("key,value")
+  ]);
   if (error) return toast("Каталог жүктелмеді: " + error.message, true);
   products = data;
+  saved = Object.fromEntries(products.map((p) => [p.id, snap(p)]));
+  if (st.error) toast("Баптаулар кестесі жоқ: supabase/settings.sql файлын орындаңыз.", true);
+  waSaved = waDigits(st.data?.find((r) => r.key === "whatsapp")?.value || "");
+  waInput.value = waFormat(waSaved);
   render();
 }
 
@@ -93,7 +189,7 @@ function render() {
     .map((p) => {
       const out = !p.sizes.some((x) => x.ok);
       return `
-      <article class="row${p.visible ? "" : " is-hidden"}" data-id="${esc(p.id)}">
+      <article class="row${p.visible ? "" : " is-hidden"}${isDirty(p) ? " is-dirty" : ""}" data-id="${esc(p.id)}">
         <img class="row__img" src="${esc(imgUrl(p.photos[0]))}" alt="">
         <div>
           <p class="row__name">${esc(p.name)}</p>
@@ -121,6 +217,7 @@ function render() {
       </article>`;
     })
     .join("");
+  updateBar();
 }
 
 $$("#cat-tabs button").forEach((b) =>
@@ -138,8 +235,8 @@ $("#list").addEventListener("click", async (e) => {
 
   const chip = e.target.closest("[data-size]");
   if (chip) {
-    const sizes = p.sizes.map((x, i) => (i === +chip.dataset.size ? { ...x, ok: !x.ok } : x));
-    return patch(p, { sizes }, `${p.name}: ${sizes[+chip.dataset.size].s} — ${sizes[+chip.dataset.size].ok ? "бар" : "жоқ"}`);
+    p.sizes = p.sizes.map((x, i) => (i === +chip.dataset.size ? { ...x, ok: !x.ok } : x));
+    return render();
   }
   if (e.target.closest("[data-edit]")) return openEditor(p);
   if (e.target.closest("[data-del]")) return remove(p);
@@ -148,24 +245,9 @@ $("#list").addEventListener("click", async (e) => {
 $("#list").addEventListener("change", (e) => {
   if (!e.target.matches("[data-visible]")) return;
   const p = products.find((x) => x.id === e.target.closest(".row").dataset.id);
-  patch(p, { visible: e.target.checked }, e.target.checked ? `${p.name} сайтта көрінеді` : `${p.name} жасырылды`);
-});
-
-async function patch(p, fields, msg) {
-  const { data, error } = await sb
-    .from("products")
-    .update({ ...fields, updated_at: new Date().toISOString() })
-    .eq("id", p.id)
-    .select()
-    .single();
-  if (error) {
-    toast("Сақталмады: " + error.message, true);
-    return render();
-  }
-  Object.assign(p, data);
+  p.visible = e.target.checked;
   render();
-  toast(msg);
-}
+});
 
 async function remove(p) {
   if (!confirm(`«${p.name}» біржола өшірілсін бе?\nФотоларымен бірге жойылады, қайтару мүмкін емес.\n\nУақытша алып тастау үшін «Сайтта» қосқышын өшірген дұрыс.`)) return;
@@ -173,6 +255,7 @@ async function remove(p) {
   if (error) return toast("Өшірілмеді: " + error.message, true);
   await deleteFiles(p.photos);
   products = products.filter((x) => x !== p);
+  delete saved[p.id];
   render();
   toast(`${p.name} өшірілді`);
 }
@@ -384,6 +467,7 @@ $("#ed-form").addEventListener("submit", async (e) => {
   const i = products.findIndex((x) => x.id === id);
   if (i >= 0) products[i] = data;
   else products.push(data);
+  saved[id] = snap(data);
   products.sort((a, b) => a.sort - b.sort || a.name.localeCompare(b.name));
   render();
   closeEditor();

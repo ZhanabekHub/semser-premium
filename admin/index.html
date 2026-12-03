@@ -36,6 +36,17 @@
   </header>
 
   <section class="wrap">
+    <div class="settings">
+      <div class="settings__text">
+        <h2 class="h2">Байланыс</h2>
+        <p class="hint">Сайттағы барлық WhatsApp батырмалары мен өтінімдер осы нөмірге келеді.</p>
+      </div>
+      <label class="fld settings__fld"><span>WhatsApp нөмірі</span>
+        <input id="s-wa" type="tel" inputmode="tel" autocomplete="off" placeholder="+7 7__ ___ __ __">
+      </label>
+      <p class="err" id="s-wa-err" hidden>Нөмірді толық жазыңыз: +7 7XX XXX XX XX</p>
+    </div>
+
     <div class="bar">
       <div class="tabs" role="tablist" id="cat-tabs">
         <button type="button" data-cat="" aria-pressed="true">Барлығы</button>
@@ -46,11 +57,20 @@
       <button class="btn btn--brown" type="button" id="add">+ Жаңа киім</button>
     </div>
 
-    <p class="hint">Өлшемді басып ауыстырасыз: <b class="chip chip--ok">M</b> бар · <b class="chip chip--out">M</b> қазір жоқ (сайтта сызылып тұрады).</p>
+    <p class="hint">Өлшемді басып ауыстырасыз: <b class="chip chip--ok">M</b> бар · <b class="chip chip--out">M</b> қазір жоқ (сайтта сызылып тұрады). Өзгерістер төмендегі «Сақтау» батырмасын басқанда ғана сайтқа шығады.</p>
 
     <div class="list" id="list" aria-live="polite"></div>
     <p class="empty" id="empty" hidden>Бұл бөлімде киім жоқ.</p>
   </section>
+
+  <!-- Сақталмаған өзгерістер -->
+  <div class="savebar" id="savebar" hidden>
+    <p class="savebar__text" id="savebar-text">Сақталмаған өзгерістер бар</p>
+    <div class="savebar__btns">
+      <button class="btn btn--line btn--onDark" type="button" id="discard">Болдырмау</button>
+      <button class="btn btn--brown" type="button" id="save-all">Сақтау</button>
+    </div>
+  </div>
 </div>
 
 <!-- ============ КИІМДІ ӨҢДЕУ ============ -->

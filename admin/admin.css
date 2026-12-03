@@ -137,14 +137,44 @@ button.chip:hover { border-color: var(--ink); }
 .upload:hover span { background: var(--white); }
 .langpane { display: flex; flex-direction: column; gap: 12px; }
 
+/* ---------- Баптаулар ---------- */
+.settings {
+  display: grid; grid-template-columns: 1fr minmax(220px, 300px); gap: 8px 24px; align-items: end;
+  padding: 20px; margin-bottom: 28px; background: var(--white); border: 1px solid var(--stone); border-radius: 8px;
+}
+.settings__text .hint { margin-top: 6px; }
+.settings .err { grid-column: 2; }
+.row.is-dirty { border-color: var(--camel); box-shadow: inset 3px 0 0 var(--camel); }
+.settings.is-dirty { border-color: var(--camel); box-shadow: inset 3px 0 0 var(--camel); }
+
+/* ---------- Сақтау жолағы ---------- */
+.savebar {
+  position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 20;
+  width: min(720px, calc(100vw - 24px));
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  padding: 12px 12px 12px 20px; border-radius: 10px; background: var(--walnut); color: var(--white);
+  box-shadow: 0 14px 40px rgba(0,0,0,.25); animation: up .25s ease both;
+}
+.savebar__text { font-size: 14px; font-weight: 500; }
+.savebar__btns { display: flex; gap: 8px; }
+.btn--onDark { color: var(--white); border-color: rgba(255,255,255,.3); }
+.btn--onDark:hover { border-color: var(--white); }
+@keyframes up { from { opacity: 0; transform: translate(-50%, 12px); } to { opacity: 1; transform: translate(-50%, 0); } }
+.app:has(.savebar:not([hidden])) .wrap { padding-bottom: 120px; }
+
 .toast {
-  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 50;
+  position: fixed; left: 50%; top: 72px; transform: translateX(-50%); z-index: 50;
   padding: 12px 18px; border-radius: 6px; background: var(--ink); color: var(--white); font-size: 14px;
   box-shadow: 0 10px 30px rgba(0,0,0,.2);
 }
 .toast.is-bad { background: var(--bad); }
 
 @media (max-width: 760px) {
+  .settings { grid-template-columns: 1fr; }
+  .settings .err { grid-column: 1; }
+  .savebar { bottom: 10px; padding: 10px 10px 10px 14px; flex-wrap: wrap; }
+  .savebar__text { font-size: 13px; }
+  .savebar__btns .btn { padding: 0 14px; }
   .row { grid-template-columns: 56px 1fr auto; gap: 12px; }
   .row__img { width: 56px; height: 70px; }
   .row__sizes { grid-column: 1 / -1; }
