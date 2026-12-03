@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 56" fill="#3B2A1E">
+  <!-- SEMSER blade mark: жүз (blade, with fuller) + қорғаныс (guard) + сап (grip) + жұмыр (pommel) -->
+  <path fill-rule="evenodd" d="M20 1 L25 11 L25 37 L15 37 L15 11 Z M19.3 8 L20.7 8 L20.7 34 L19.3 34 Z"/>
+  <rect x="7" y="39" width="26" height="3.2"/>
+  <rect x="18" y="44" width="4" height="7"/>
+  <path d="M20 51.5 L23 54 L20 56 L17 54 Z"/>
+</svg>
