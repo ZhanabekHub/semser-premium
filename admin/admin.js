@@ -376,7 +376,8 @@ function openEditor(p = null) {
   sizeState = all.map((s) => ({ s, st: offered.has(s) ? (offered.get(s) ? "ok" : "out") : "off" }));
   renderSizes();
   renderPhotos();
-  setLang("kk");
+  // мәтін қойындысы панель тілімен ашылады; алдыңғы киімнің өрістерін сақтамай, бірден толтырамыз
+  setLang(ui, false);
   ed.showModal();
   $("#e-name").focus();
 }
@@ -458,12 +459,27 @@ $("#e-files").addEventListener("change", async (e) => {
   note.hidden = true;
 });
 
-function setLang(l) {
-  saveLangFields();
+function setLang(l, keep = true) {
+  if (keep) saveLangFields(); // ашқанда (keep=false) өрістерде алдыңғы киімнің мәтіні тұрады — оны сақтамаймыз
   lang = l;
   $$("#e-langs button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lang === l)));
   for (const [f, id] of Object.entries(TEXT_FIELDS)) $("#" + id).value = draft[f]?.[l] || "";
+  markLangs();
 }
+/* қай тілде мәтін бар — қойындыдағы нүкте */
+function markLangs() {
+  if (!draft) return;
+  saveLangFields();
+  $$("#e-langs button").forEach((b) =>
+    b.classList.toggle("has-text", Object.keys(TEXT_FIELDS).some((f) => draft[f]?.[b.dataset.lang]))
+  );
+}
+Object.values(TEXT_FIELDS).forEach((id) => $("#" + id).addEventListener("input", markLangs));
+$("#e-lang-clear").addEventListener("click", () => {
+  Object.values(TEXT_FIELDS).forEach((id) => ($("#" + id).value = ""));
+  markLangs();
+  $("#e-type").focus();
+});
 function saveLangFields() {
   if (!draft) return;
   for (const [f, id] of Object.entries(TEXT_FIELDS)) {

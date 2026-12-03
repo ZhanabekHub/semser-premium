@@ -136,6 +136,10 @@ button.chip:hover { border-color: var(--ink); }
 .upload span { display: inline-flex; align-items: center; min-height: 42px; padding: 0 16px; border: 1px dashed var(--brown); border-radius: 4px; font-size: 14px; font-weight: 600; color: var(--brown); }
 .upload:hover span { background: var(--white); }
 .langpane { display: flex; flex-direction: column; gap: 12px; }
+.langrow { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.link--sm { font-size: 13px; text-decoration: underline; text-underline-offset: 3px; }
+.dot { display: inline-block; width: 6px; height: 6px; margin-left: 4px; border-radius: 50%; background: transparent; border: 1px solid currentColor; opacity: .5; vertical-align: middle; }
+#e-langs button.has-text .dot { background: var(--ok); border-color: var(--ok); opacity: 1; }
 
 /* ---------- Тіл ауыстырғыш ---------- */
 .lang { position: relative; }
