@@ -345,6 +345,51 @@ let sizeState = [];    // [{s, st: "ok" | "out" | "off"}]
 let lang = "kk";
 let uploaded = [];     // осы сессияда жүктелген фотолар
 let removed = [];      // алынып тасталған фотолар
+let origKk = {};       // ашқандағы қазақша мәтіндер (не өзгергенін білу үшін)
+
+/* ---------- Аударма (MyMemory, тегін: күніне ~5000 таңба) ---------- */
+async function translate(text, to) {
+  // сервис бір сұрауда ~500 таңба қабылдайды — сөйлемдер бойынша бөлеміз
+  const parts = [];
+  let cur = "";
+  for (const sent of text.split(/(?<=[.!?…])\s+/)) {
+    if ((cur + " " + sent).trim().length > 450 && cur) {
+      parts.push(cur);
+      cur = sent;
+    } else cur = (cur + " " + sent).trim();
+  }
+  if (cur) parts.push(cur);
+  const out = [];
+  for (const q of parts) {
+    const url = "https://api.mymemory.translated.net/get?" + new URLSearchParams({ q, langpair: "kk|" + to });
+    const res = await fetch(url);
+    const d = await res.json();
+    if (!res.ok || d.responseStatus != 200 || !d.responseData?.translatedText) throw new Error(d.responseDetails || res.status);
+    out.push(d.responseData.translatedText);
+  }
+  return out.join(" ");
+}
+
+/* қазақша мәтінді орысша мен ағылшыншаға аударады; fields — қай өрістер */
+async function translateFields(fields) {
+  let failed = false;
+  for (const f of fields) {
+    const kk = draft[f]?.kk || "";
+    for (const to of ["ru", "en"]) {
+      if (!kk) {
+        delete draft[f][to];
+        continue;
+      }
+      try {
+        draft[f][to] = await translate(kk, to);
+      } catch {
+        delete draft[f][to]; // аударылмаса — сайтта қазақшасы шығады, ескі мәтін қалмайды
+        failed = true;
+      }
+    }
+  }
+  return !failed;
+}
 
 const slug = (name) =>
   name.toLowerCase().replace(/^semser\s+/, "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") ||
@@ -376,8 +421,9 @@ function openEditor(p = null) {
   sizeState = all.map((s) => ({ s, st: offered.has(s) ? (offered.get(s) ? "ok" : "out") : "off" }));
   renderSizes();
   renderPhotos();
-  // мәтін қойындысы панель тілімен ашылады; алдыңғы киімнің өрістерін сақтамай, бірден толтырамыз
-  setLang(ui, false);
+  // қазақша — негізгі тіл, қалғандары одан аударылады; алдыңғы киімнің өрістерін сақтамай, бірден толтырамыз
+  origKk = Object.fromEntries(Object.keys(TEXT_FIELDS).map((f) => [f, draft[f]?.kk || ""]));
+  setLang("kk", false);
   ed.showModal();
   $("#e-name").focus();
 }
@@ -475,6 +521,18 @@ function markLangs() {
   );
 }
 Object.values(TEXT_FIELDS).forEach((id) => $("#" + id).addEventListener("input", markLangs));
+$("#e-translate").addEventListener("click", async () => {
+  saveLangFields();
+  const b = $("#e-translate");
+  b.disabled = true;
+  b.textContent = tr("ed.translating");
+  const ok = await translateFields(Object.keys(TEXT_FIELDS));
+  b.disabled = false;
+  b.textContent = tr("ed.translate");
+  origKk = Object.fromEntries(Object.keys(TEXT_FIELDS).map((f) => [f, draft[f]?.kk || ""]));
+  setLang(lang, false);
+  toast(tr(ok ? "ed.translated" : "ed.translateErr"), !ok);
+});
 $("#e-lang-clear").addEventListener("click", () => {
   Object.values(TEXT_FIELDS).forEach((id) => ($("#" + id).value = ""));
   markLangs();
@@ -530,6 +588,14 @@ $("#ed-form").addEventListener("submit", async (e) => {
   };
 
   $("#e-save").disabled = true;
+  const changed = Object.keys(TEXT_FIELDS).filter((f) => (draft[f]?.kk || "") !== origKk[f]);
+  let trOk = true;
+  if (changed.length) {
+    $("#e-save").textContent = tr("ed.translating");
+    trOk = await translateFields(changed);
+    $("#e-save").textContent = tr("btn.save");
+    Object.assign(row, { type: draft.type, descr: draft.descr, fabric: draft.fabric, color: draft.color });
+  }
   const { data, error } = await sb.from("products").upsert(row).select().single();
   $("#e-save").disabled = false;
   if (error) return err(tr("ed.errSave", { msg: error.message }));
@@ -543,7 +609,8 @@ $("#ed-form").addEventListener("submit", async (e) => {
   products.sort((a, b) => a.sort - b.sort || a.name.localeCompare(b.name));
   render();
   closeEditor();
-  toast(tr("ed.saved", { name }));
+  if (trOk) toast(tr("ed.saved", { name }));
+  else toast(tr("ed.savedNoTr", { name }), true);
 });
 
 $("#add").addEventListener("click", () => openEditor());
