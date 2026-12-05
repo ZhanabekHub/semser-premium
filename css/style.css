@@ -564,3 +564,6 @@ ul { margin: 0; padding: 0; list-style: none; }
   .rform, .rdone { padding: 22px 20px calc(22px + env(safe-area-inset-bottom)); }
 }
 @keyframes sheet { from { transform: translateY(100%); } to { transform: none; } }
+
+/* админде кіші әріппен жазылса да («көйлек»), тақырып бас әріптен басталады */
+.card__title::first-letter, .pinfo__title::first-letter, .pbar__name::first-letter, .rmodal__type::first-letter { text-transform: uppercase; }
