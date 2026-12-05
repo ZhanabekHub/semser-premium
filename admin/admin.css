@@ -178,6 +178,21 @@ button.chip:hover { border-color: var(--ink); }
 .settings__text .hint { margin-top: 6px; }
 .settings .err { grid-column: 2; }
 .row.is-dirty { border-color: var(--camel); box-shadow: inset 3px 0 0 var(--camel); }
+.pics-box { margin-bottom: 28px; padding: 20px; background: var(--white); border: 1px solid var(--stone); border-radius: 10px; }
+.pics-box .settings__text { margin-bottom: 16px; }
+.pics { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; align-items: start; }
+.pic { display: flex; flex-direction: column; gap: 6px; }
+.pic__frame {
+  width: 100%; height: 160px; display: grid; place-items: center; overflow: hidden;
+  background: var(--paper); border: 1px dashed var(--sand); border-radius: 6px;
+}
+.pic__frame img { width: 100%; height: 100%; object-fit: contain; }
+.pic__frame span { font-size: 12px; font-weight: 600; color: #A89C8C; text-align: center; line-height: 1.5; }
+.pic.is-dirty .pic__frame { border: 2px solid var(--camel); }
+.pic__name { font-size: 13px; font-weight: 600; margin-top: 4px; }
+.pic__size { font-size: 12px; color: var(--muted); }
+.pic__acts { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 4px; }
+.upload--sm span { min-height: 34px; padding: 0 12px; font-size: 13px; }
 .settings.is-dirty { border-color: var(--camel); box-shadow: inset 3px 0 0 var(--camel); }
 
 /* ---------- Сақтау жолағы ---------- */

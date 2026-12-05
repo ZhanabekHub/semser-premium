@@ -13,13 +13,13 @@ window.SEMSER_I18N = {
     "header.cta": "Өтінім",
     "form.title.short": "Өтінім қалдыру",
 
-    "hero.title": "Ұстамды<br>стиль.<br>Өткір пішін.",
+    "hero.title": "Ұстамды стиль.<br>Өткір пішін.",
     "hero.lead": "Классикалық, спорттық және еркін ерлер киімі. Табиғи мата, мұқият тігіс, күні бойы жайлы.",
     "hero.cta": "Коллекцияны көру",
     "hero.note": "Қазақстан бойынша<br>жеткізу 2–5 күн",
     "hero.scroll": "Төменге",
 
-    "col.title": "Әр күнге<br>өз киімі",
+    "col.title": "Әр күнге өз киімі",
     "col.lead": "Кеңсеге костюм, жаттығуға худи, демалысқа свитер. Бағыт таңдаңыз да, өзіңізге керегін ашыңыз.",
     "col.all": "Өтінім қалдыру",
     "tab.classic": "Классикалық",
@@ -46,7 +46,7 @@ window.SEMSER_I18N = {
     "form.size.any": "Әлі білмеймін",
     "form.err.size": "Өлшемді таңдаңыз.",
 
-    "about.title": "Жайлы болса,<br>сенімді<br>боласың",
+    "about.title": "Жайлы болса, сенімді боласың",
     "about.cta": "Байланысу",
     "about.f1.t": "Табиғи мата",
     "about.f1.d": "Жүн, мақта, кашемир. Дене тыныс алады, киім ұзақ қызмет етеді.",
@@ -55,7 +55,7 @@ window.SEMSER_I18N = {
     "about.f3.t": "Жеткізу",
     "about.f3.d": "Қазақстанның барлық қаласына 2–5 күнде.",
 
-    "form.title": "Таңдауға<br>көмектесеміз",
+    "form.title": "Таңдауға көмектесеміз",
     "form.lead": "Өлшем мен үйлесімді біз ұсынамыз. Өтінімді толтырыңыз — ол WhatsApp арқылы бізге жетеді.",
     "form.name": "Атыңыз",
     "form.phone": "Телефон",
@@ -84,7 +84,25 @@ window.SEMSER_I18N = {
     "wa.req.phone": "Телефон",
     "wa.req.interest": "Қызықтырады",
     "wa.req.comment": "Пікір",
-    "lang.label": "Тіл"
+    "lang.label": "Тіл",
+    "skip": "Негізгі мазмұнға өту",
+    "cats.kicker": "Бөлімдер",
+    "cats.view": "Көру",
+    "catalog.title": "Коллекция",
+    "catalog.filter": "Бөлім бойынша сүзу",
+    "cat.all": "Барлығы",
+    "col.empty": "Бұл бөлімде әзірге киім жоқ.",
+    "about.lead": "Біз күнделікті киетін, ұзақ қызмет ететін ерлер киімін таңдаймыз: табиғи мата, мұқият тігіс, дәл пішін.",
+    "pdp.home": "Басты бет",
+    "pdp.notfound": "Бұл киім табылмады",
+    "pdp.back": "Каталогқа оралу",
+    "pdp.desc": "Сипаттама",
+    "pdp.details": "Мата мен түсі",
+    "pdp.service": "Жеткізу және пішімге түзету",
+    "pdp.related": "Осы бөлімнен",
+    "pdp.all": "Барлығын көру",
+    "pdp.note": "Өлшемді таңдап, өтінім қалдырыңыз — менеджер WhatsApp арқылы хабарласып, тапсырысты рәсімдейді.",
+    "pdp.outNote": "Бұл модель қазір таусылды. Өтінім қалдырсаңыз, келген кезде хабарлаймыз."
   },
 
   ru: {
@@ -99,13 +117,13 @@ window.SEMSER_I18N = {
     "header.cta": "Заявка",
     "form.title.short": "Оставить заявку",
 
-    "hero.title": "Сдержанный<br>стиль.<br>Точный крой.",
+    "hero.title": "Сдержанный стиль.<br>Точный крой.",
     "hero.lead": "Классическая, спортивная и повседневная мужская одежда. Натуральные ткани, аккуратные швы, комфорт на весь день.",
     "hero.cta": "Смотреть коллекцию",
     "hero.note": "Доставка по Казахстану<br>за 2–5 дней",
     "hero.scroll": "Вниз",
 
-    "col.title": "Для каждого<br>дня — своё",
+    "col.title": "Для каждого дня — своё",
     "col.lead": "Костюм в офис, худи на тренировку, свитер на выходные. Выберите направление и откройте то, что нужно вам.",
     "col.all": "Оставить заявку",
     "tab.classic": "Классика",
@@ -132,7 +150,7 @@ window.SEMSER_I18N = {
     "form.size.any": "Пока не знаю",
     "form.err.size": "Выберите размер.",
 
-    "about.title": "Комфорт<br>даёт<br>уверенность",
+    "about.title": "Комфорт даёт уверенность",
     "about.cta": "Связаться",
     "about.f1.t": "Натуральные ткани",
     "about.f1.d": "Шерсть, хлопок, кашемир. Тело дышит, вещь служит годами.",
@@ -141,7 +159,7 @@ window.SEMSER_I18N = {
     "about.f3.t": "Доставка",
     "about.f3.d": "Во все города Казахстана за 2–5 дней.",
 
-    "form.title": "Поможем<br>с выбором",
+    "form.title": "Поможем с выбором",
     "form.lead": "Подскажем размер и сочетания. Заполните заявку — она придёт к нам в WhatsApp.",
     "form.name": "Ваше имя",
     "form.phone": "Телефон",
@@ -170,7 +188,25 @@ window.SEMSER_I18N = {
     "wa.req.phone": "Телефон",
     "wa.req.interest": "Интересует",
     "wa.req.comment": "Комментарий",
-    "lang.label": "Язык"
+    "lang.label": "Язык",
+    "skip": "Перейти к содержимому",
+    "cats.kicker": "Разделы",
+    "cats.view": "Смотреть",
+    "catalog.title": "Коллекция",
+    "catalog.filter": "Фильтр по разделам",
+    "cat.all": "Все",
+    "col.empty": "В этом разделе пока нет вещей.",
+    "about.lead": "Мы подбираем мужскую одежду на каждый день, которая служит долго: натуральные ткани, аккуратные швы, точный крой.",
+    "pdp.home": "Главная",
+    "pdp.notfound": "Вещь не найдена",
+    "pdp.back": "Вернуться в каталог",
+    "pdp.desc": "Описание",
+    "pdp.details": "Ткань и цвет",
+    "pdp.service": "Доставка и подгонка",
+    "pdp.related": "Из этого раздела",
+    "pdp.all": "Смотреть все",
+    "pdp.note": "Выберите размер и оставьте заявку — менеджер свяжется в WhatsApp и оформит заказ.",
+    "pdp.outNote": "Этой модели сейчас нет. Оставьте заявку — сообщим, когда появится."
   },
 
   en: {
@@ -185,13 +221,13 @@ window.SEMSER_I18N = {
     "header.cta": "Request",
     "form.title.short": "Send a request",
 
-    "hero.title": "Quiet<br>style.<br>Sharp cut.",
+    "hero.title": "Quiet style.<br>Sharp cut.",
     "hero.lead": "Classic, sport and casual menswear. Natural fabrics, careful seams, comfortable from morning to night.",
     "hero.cta": "View the collection",
     "hero.note": "Delivery across<br>Kazakhstan in 2–5 days",
     "hero.scroll": "Scroll",
 
-    "col.title": "A piece for<br>every day",
+    "col.title": "A piece for every day",
     "col.lead": "A suit for the office, a hoodie for training, a sweater for the weekend. Pick a line and open what you need.",
     "col.all": "Send a request",
     "tab.classic": "Classic",
@@ -218,7 +254,7 @@ window.SEMSER_I18N = {
     "form.size.any": "Not sure yet",
     "form.err.size": "Choose a size.",
 
-    "about.title": "Comfort<br>builds<br>confidence",
+    "about.title": "Comfort builds confidence",
     "about.cta": "Get in touch",
     "about.f1.t": "Natural fabrics",
     "about.f1.d": "Wool, cotton, cashmere. They breathe and last for years.",
@@ -227,7 +263,7 @@ window.SEMSER_I18N = {
     "about.f3.t": "Delivery",
     "about.f3.d": "To every city in Kazakhstan in 2–5 days.",
 
-    "form.title": "We'll help<br>you choose",
+    "form.title": "We'll help you choose",
     "form.lead": "We'll suggest the size and what to pair it with. Fill in the request and it reaches us on WhatsApp.",
     "form.name": "Your name",
     "form.phone": "Phone",
@@ -256,6 +292,24 @@ window.SEMSER_I18N = {
     "wa.req.phone": "Phone",
     "wa.req.interest": "Interested in",
     "wa.req.comment": "Comment",
-    "lang.label": "Language"
+    "lang.label": "Language",
+    "skip": "Skip to content",
+    "cats.kicker": "Categories",
+    "cats.view": "Shop",
+    "catalog.title": "The collection",
+    "catalog.filter": "Filter by category",
+    "cat.all": "All",
+    "col.empty": "Nothing in this category yet.",
+    "about.lead": "We choose everyday menswear that lasts: natural fabrics, careful seams, a precise cut.",
+    "pdp.home": "Home",
+    "pdp.notfound": "Item not found",
+    "pdp.back": "Back to the collection",
+    "pdp.desc": "Description",
+    "pdp.details": "Fabric and colour",
+    "pdp.service": "Delivery and alterations",
+    "pdp.related": "From this category",
+    "pdp.all": "View all",
+    "pdp.note": "Pick a size and send a request — a manager will reach you on WhatsApp to place the order.",
+    "pdp.outNote": "This piece is sold out. Send a request and we'll let you know when it's back."
   }
 };

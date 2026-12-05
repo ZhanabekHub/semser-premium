@@ -54,7 +54,10 @@ $$("[data-set-lang]").forEach((b) =>
     localStorage.setItem("semser-admin-lang", ui);
     closeLangMenus();
     applyUi();
-    if (!$("#app").hidden) render();
+    if (!$("#app").hidden) {
+      render();
+      renderPics();
+    }
     if (ed.open) {
       renderSizes();
       renderPhotos();
@@ -99,6 +102,69 @@ let filter = "";
 let saved = {};      // сақталған күйі: id -> JSON (өлшемдер мен көрінуі)
 let waSaved = "";    // сақталған WhatsApp нөмірі (тек цифрлар)
 
+/* ---------- Сайт фотолары: settings кестесінде "img.<кілт>" ---------- */
+const SLOTS = [
+  { key: "hero", w: 2400, h: 1350, r: "16:9" },
+  { key: "hero_m", w: 1080, h: 1350, r: "4:5" },
+  { key: "cat.classic", w: 1200, h: 1600, r: "3:4" },
+  { key: "cat.sport", w: 1200, h: 1600, r: "3:4" },
+  { key: "cat.casual", w: 1200, h: 1600, r: "3:4" },
+  { key: "story", w: 1600, h: 2000, r: "4:5" }
+];
+let picsSaved = {};   // сақталғаны: key -> url
+let pics = {};        // қазіргісі (сақталмаған өзгерістермен)
+let picsNew = [];     // осы сессияда жүктелген, әлі сақталмаған файлдар
+const picDirty = (k) => (pics[k] || "") !== (picsSaved[k] || "");
+const picsDirtyCount = () => SLOTS.filter((s) => picDirty(s.key)).length;
+
+function renderPics() {
+  $("#pics").innerHTML = SLOTS.map((s) => {
+    const url = pics[s.key];
+    return `
+      <div class="pic${picDirty(s.key) ? " is-dirty" : ""}">
+        <div class="pic__frame">
+          ${url ? `<img src="${esc(url)}" alt="">` : `<span>${s.w} × ${s.h}<br>${s.r}</span>`}
+        </div>
+        <p class="pic__name">${tr("pics." + s.key)}</p>
+        <p class="pic__size">${tr("pics.size", { w: s.w, h: s.h, r: s.r })}</p>
+        <div class="pic__acts">
+          <label class="upload upload--sm"><input type="file" accept="image/*" data-pic="${s.key}"><span>${tr(url ? "pics.replace" : "pics.upload")}</span></label>
+          ${url ? `<button class="link link--sm" type="button" data-pic-rm="${s.key}">${tr("pics.remove")}</button>` : ""}
+        </div>
+      </div>`;
+  }).join("");
+}
+
+$("#pics").addEventListener("change", async (e) => {
+  const input = e.target.closest("[data-pic]");
+  if (!input || !input.files[0]) return;
+  const s = SLOTS.find((x) => x.key === input.dataset.pic);
+  const file = input.files[0];
+  const span = input.nextElementSibling;
+  span.textContent = tr("pics.uploading");
+  input.disabled = true;
+  try {
+    const blob = await shrink(file, Math.max(s.w, s.h));
+    const path = `site/${s.key}-${Date.now()}.jpg`;
+    const { error } = await sb.storage.from(BUCKET).upload(path, blob, { contentType: "image/jpeg" });
+    if (error) throw error;
+    const url = sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+    pics[s.key] = url;
+    picsNew.push(url);
+  } catch (err) {
+    toast(tr("ed.uploadErr", { file: file.name, msg: err.message || err }), true);
+  }
+  renderPics();
+  updateBar();
+});
+$("#pics").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-pic-rm]");
+  if (!b) return;
+  delete pics[b.dataset.picRm];
+  renderPics();
+  updateBar();
+});
+
 const snap = (p) => JSON.stringify({ sizes: p.sizes, visible: p.visible });
 const isDirty = (p) => saved[p.id] !== snap(p);
 
@@ -131,7 +197,7 @@ const waDirty = () => waDigits(waInput.value) !== waSaved && waDigits(waInput.va
 
 /* ---------- Сақтау жолағы ---------- */
 function updateBar() {
-  const n = products.filter(isDirty).length + (waDirty() ? 1 : 0);
+  const n = products.filter(isDirty).length + (waDirty() ? 1 : 0) + picsDirtyCount();
   $("#savebar").hidden = n === 0;
   $("#savebar-text").textContent = tr("save.count", { n });
   $(".settings").classList.toggle("is-dirty", waDirty());
@@ -141,6 +207,11 @@ $("#discard").addEventListener("click", () => {
   for (const p of products) if (isDirty(p)) Object.assign(p, JSON.parse(saved[p.id]));
   waInput.value = waFormat(waSaved);
   $("#s-wa-err").hidden = true;
+  const unused = picsNew.filter((u) => !Object.values(picsSaved).includes(u));
+  if (unused.length) deleteFiles(unused);
+  picsNew = [];
+  pics = { ...picsSaved };
+  renderPics();
   render();
   toast(tr("save.discarded"));
 });
@@ -171,8 +242,27 @@ $("#save-all").addEventListener("click", async () => {
           waSaved = wa;
         })
     );
+  for (const s of SLOTS.filter((x) => picDirty(x.key))) {
+    const k = s.key;
+    const url = pics[k] || "";
+    const old = picsSaved[k] || "";
+    const q = url
+      ? sb.from("settings").upsert({ key: "img." + k, value: url, updated_at: now })
+      : sb.from("settings").delete().eq("key", "img." + k);
+    jobs.push(
+      q.then(({ error }) => {
+        if (error) throw new Error(tr("pics." + k) + ": " + error.message);
+        if (url) picsSaved[k] = url;
+        else delete picsSaved[k];
+        if (old) deleteFiles([old]); // ауыстырылған ескі файл қоймадан өшеді
+      })
+    );
+  }
   const results = await Promise.allSettled(jobs);
+  /* сақталмай қалған жаңа файлдар — келесі «Болдырмау» кезінде тазаланады */
+  picsNew = picsNew.filter((u) => !Object.values(picsSaved).includes(u));
   btn.disabled = false;
+  renderPics();
   render();
   const failed = results.filter((r) => r.status === "rejected");
   if (failed.length) toast(tr("save.partial", { msg: failed[0].reason.message }), true);
@@ -238,6 +328,9 @@ async function load() {
   if (st.error) toast(tr("set.noTable"), true);
   waSaved = waDigits(st.data?.find((r) => r.key === "whatsapp")?.value || "");
   waInput.value = waFormat(waSaved);
+  picsSaved = Object.fromEntries((st.data || []).filter((r) => r.key.startsWith("img.") && r.value).map((r) => [r.key.slice(4), r.value]));
+  pics = { ...picsSaved };
+  renderPics();
   render();
 }
 
@@ -329,9 +422,9 @@ async function deleteFiles(urls) {
   if (paths.length) await sb.storage.from(BUCKET).remove(paths);
 }
 
-async function shrink(file) {
+async function shrink(file, max = 2000) {
   const bmp = await createImageBitmap(file);
-  const scale = Math.min(1, 1400 / Math.max(bmp.width, bmp.height));
+  const scale = Math.min(1, max / Math.max(bmp.width, bmp.height));
   const c = document.createElement("canvas");
   c.width = Math.round(bmp.width * scale);
   c.height = Math.round(bmp.height * scale);
